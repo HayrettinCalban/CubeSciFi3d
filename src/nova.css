@@ -1,0 +1,44 @@
+body{background:#040a16}
+main{background:radial-gradient(ellipse 86% 47% at 48% 37%,#213e68,#0e1b36 65%,#080f20);box-shadow:0 0 80px #1034514a}
+#space{pointer-events:none;position:absolute;width:100%;top:0;left:0;opacity:.75}
+#board canvas{filter:drop-shadow(0 12px 10px #03052055)}
+header{padding-top:21px}
+#level{font:800 15px Arial;letter-spacing:2px;transform:none;color:#78eeff}
+#mission{position:absolute;top:45px;width:100%;font:900 17px Arial;letter-spacing:.4px}
+#journey{top:76px}
+#journey img{border:1px solid #61c5ed47;background:#123159}
+#journey img[aria-current]{background:#22608c;border-color:#73efff;box-shadow:0 0 11px #29d6ff6b}
+.credits{position:absolute;left:12px;top:25px;display:flex;align-items:center;height:34px;gap:4px;padding:0 10px 0 0;border:1px solid #395d80;border-radius:8px 15px 15px 8px;background:linear-gradient(120deg,#1d3650,#091525);box-shadow:inset 0 1px #ffffff1a}
+.credits svg{width:41px;height:41px;margin-left:-5px;filter:drop-shadow(0 0 4px #ffa5215e)}
+.credits #money{position:static;min-width:0;padding:0;background:none;box-shadow:none;height:auto;line-height:1;color:#ffdf85;font:800 16px Arial;font-variant-numeric:tabular-nums}
+#money:before,#money:after{display:none}
+#gear,.hard #gear{right:14px;top:19px;width:46px;height:46px;background:none;box-shadow:none;filter:none;display:grid;place-items:center}
+#gear svg{display:block;width:44px;height:44px;filter:drop-shadow(0 0 5px #27caff55)}
+#gear:hover svg{filter:drop-shadow(0 0 7px #27caff)}
+#hint{top:508px;font:700 14px Arial;letter-spacing:1px;color:#bceeff;transform:none;-webkit-text-stroke:0}
+#hand{display:none!important}
+#slots{top:549px;height:54px}
+#slots i{background:radial-gradient(#173356,#0a1327);border:1px solid #346284;box-shadow:inset 0 -4px #142948,0 2px 0 #061227;border-radius:12px}
+#slots i:before{content:'+';display:block;text-align:center;line-height:50px;color:#4175a0}
+#queue .piece{background:transparent;box-shadow:none;width:44px;height:56px;filter:drop-shadow(0 3px 3px #030715)}
+#queue .piece:before{display:block;position:absolute;inset:-8px -5px -4px;box-shadow:none;border:0;background:var(--nova) center/100% 100% no-repeat}
+#queue .piece:after,#queue .piece span:before,#queue .piece span:after{display:none}
+#queue .piece span{line-height:54px;transform:none;font:900 17px/51px Arial;text-shadow:0 1px 2px #040c1a;color:white;-webkit-text-stroke:3px #09111f;opacity:1}
+#queue .piece.back:not(:enabled),#queue .piece.waiting{filter:brightness(.72) saturate(.85)}
+#queue .piece:enabled:hover{filter:brightness(1.2) drop-shadow(0 0 5px #4ef)}
+#queue .piece.mystery:before{visibility:visible;background:linear-gradient(145deg,#5861b5,#1c2245);inset:0;border:2px solid #7782e6;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);content:'?';font:bold 24px/49px Arial;color:#cfdeff}
+#boost,.hard #boost{height:71px;align-items:center;background:linear-gradient(#152c49,#081429);border-top:1px solid #4982ad;gap:15px;box-shadow:0 -9px 14px #020b1999}
+#boost>button,#boost>i,#boost #extra,#boost #vacuum{top:0;width:52px;height:52px;border-radius:14px;background:linear-gradient(150deg,#224263,#091225);box-shadow:inset 0 2px 3px #ffffff21,0 3px 1px #030916;border:1px solid var(--tint,#507399)}
+#boost button b{width:20px;height:20px;font:900 13px/19px Arial;bottom:-5px;right:-6px;color:#001022;background:var(--tint);box-shadow:0 0 0 2px #0a182a}
+#boost>i{color:#9dc5ec;font-size:11px;padding-top:33px}
+#boost>i:before{background:#9dc5ec;left:18px}
+#boost>i:after{border-color:#9dc5ec;left:19px}
+#boost button svg,#boost #magnet svg{width:39px;height:39px;transform:none;display:block;margin:auto;filter:drop-shadow(0 0 4px var(--tint))}
+#boost button:disabled{opacity:.55}
+#pick svg,#shufflePanel svg,#liftPanel svg{position:absolute;left:126px;top:179px;width:140px;height:140px;margin:0;transform:none;animation:none;filter:drop-shadow(0 0 17px var(--tint))}
+#pick div,#shufflePanel .explain,#liftPrompt{position:absolute;top:357px;left:49px;width:294px;height:70px;margin:0;padding:0;background:#102742;color:#e9fdff;border:1px solid #65dfff;box-shadow:0 0 25px #278eff40;text-align:center;font:700 16px/68px Arial;border-radius:14px}
+#shuffle{background:#76f1ff;font:900 19px Arial;color:#042342;top:450px}
+#settings .panel,#blocked .panel{background:#e9f6ff}
+#settings h2,#blocked h2{background:linear-gradient(#21517e,#10213e);color:#bffaff;box-shadow:none}
+#settings #levels button{background:#1c416e}
+#settings #levels button.current{background:#098d99}

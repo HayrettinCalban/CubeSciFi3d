@@ -1,0 +1,7 @@
+node_modules/
+tests/*.png
+nova/*.png
+nova/Nova.html
+.env*
+*.log
+.DS_Store

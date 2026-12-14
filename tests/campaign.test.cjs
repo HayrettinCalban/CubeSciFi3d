@@ -1,0 +1,43 @@
+// Advance the actual game loop in fixed steps without waiting for GPU presentation.
+const {chromium}=require('playwright-core')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+ try{
+  const page=await browser.newPage({viewport:{width:392,height:850}})
+  await page.addInitScript(()=>{
+   window.requestAnimationFrame=cb=>window.step=cb
+   for(const m of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','clear'])WebGL2RenderingContext.prototype[m]=()=>{}
+   HTMLCanvasElement.prototype.getContext=new Proxy(HTMLCanvasElement.prototype.getContext,{apply(fn,el,args){
+    const c=Reflect.apply(fn,el,args)
+    if(args[0]==='2d')for(const m of ['fillRect','clearRect','stroke','fill','strokeText'])c[m]=()=>{}
+    return c
+   }})
+  })
+  await page.goto(require('url').pathToFileURL(__dirname+'/../index.html').href)
+
+  page.on('pageerror',e=>{throw e})
+  for(let i=1;i<=20;i++){
+   const result=await page.evaluate(i=>{
+    const $=id=>document.getElementById(id)
+    window.t??=performance.now()
+    $('sound').checked=$('music').checked=false
+    for(let k=0;k<3200;k++){
+     if(k%8===0)document.querySelectorAll('#queue .piece:enabled').forEach(b=>b.click())
+     if(k%33===0)window.onkeydown({key:'ArrowUp'})
+     step(t+=50)
+     if(!$('win').hidden||!$('complete').hidden||!$('unlock').hidden)throw Error('Modal '+i)
+     if($('level').textContent==='LEVEL '+(i%20+1)){
+      if(Number($('money').textContent)!==1000+i*30)throw Error('Coins')
+      return k/20
+     }
+     if(!$('blocked').hidden)break
+    }
+    const msg='stalled '+$('queue').textContent
+    $('levels').children[i%20].click()
+    return msg
+   },i)
+   console.log(i,result)
+   if(typeof result==='string')throw Error('Stalled '+i)
+  }
+ }finally{await browser.close()}
+})()
