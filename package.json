@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node build.cjs",
-    "test": "npm run build && node tests/auto.test.cjs && node tests/campaign.test.cjs && node tests/studio.test.cjs && node tests/archive.test.cjs && node tests/menu.test.cjs",
+    "test": "npm run build && node tests/anomalies.test.js && node tests/auto.test.cjs && node tests/campaign.test.cjs && node tests/studio.test.cjs && node tests/archive.test.cjs && node tests/menu.test.cjs",
     "thumbs": "npm run build && node tests/previews.cjs && npm run build",
     "nova": "node nova/build.cjs"
   },

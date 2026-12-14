@@ -14,6 +14,19 @@ Bölüm görsellerinin altındaki çubuk temizlenen küplerin oranını gösteri
 
 Kombo sayacı 5. isabette görünür. İki isabet arasında 1,2 saniye geçerse seri sona erer. Vakumun temizlediği küpler seriye eklenmez. Ana menünün sol üstündeki kupa simgesinden en iyi serini ve altı rozetin ilerlemesini görebilirsin. Rozetler 25 ve 100 isabetlik seriler ile 1, 5, 10 ve 20 farklı hologram için verilir.
 
+## Özel küpler ve atıcılar
+
+| İlk bölüm | Özellik | Nasıl çalışır? |
+| --- | --- | --- |
+| 3 | Buz | İsabetten sonra 0,58 saniye içinde çözülür. Yanındaki küpü kırmak buzu hemen çözer. |
+| 4 | Zırh | İlk isabet plakayı söker, ikinci isabet küpü temizler. İlgili renge ek kapasite verilir. |
+| 5 | Patlama | Yakındaki aynı renkli normal küplerden en fazla üçünü de hedefler. |
+| 7 | Prizma ◆ | Kendi renginin yanında başka aktif atıcıların renklerini de kullanır. Her isabet ilgili rengin kapasitesinden düşer. |
+| 9 | Elektrik ϟ | Aynı renkteki en fazla iki ek normal küpe sıçrar. |
+| 10 | Portal | Aynı renkli eşine isabet aktarabilir. Eşi henüz görünmese de çalışır. |
+
+Ek hedeflerin her biri bir birim kapasite harcar. Yola çıkmış bir atışın hedefi başka bir atışa ayrılmaz.
+
 ## Geliştirme
 
 Node.js 22.12 veya üzeri ve npm gerekir. Testler ve önizleme araçları için Google Chrome kurulu olmalıdır.

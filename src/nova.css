@@ -141,3 +141,7 @@ main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent
 #medalList b{font:bold 13px Arial;text-align:right;min-width:46px}
 #medalList .earned b{font-size:22px}
 #medals p{margin:0 35px;color:#a6c6e9;font:14px/21px Arial}
+
+#queue .piece[data-mode]:not(.mystery):after{content:'◆';display:block;position:absolute;right:-6px;top:-4px;width:18px;height:18px;background:linear-gradient(130deg,#ef6dff,#604fff,#09d6ee);color:white;line-height:17px;font-size:13px;border:1px solid white;border-radius:50%;text-shadow:none;box-shadow:0 0 7px #9c70ff}
+#queue .piece[data-mode=arc]:not(.mystery):after{content:'ϟ';font:bold 17px/17px Arial;color:#baffff;background:#0656aa}
+#hint{font-size:13px;letter-spacing:.3px}

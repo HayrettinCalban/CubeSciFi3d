@@ -78,6 +78,12 @@ export function createDock(element,colors){
    ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round'
    ctx.lineWidth=16;ctx.strokeStyle='#170e10';ctx.fillStyle='#fff9eb'
    ctx.strokeText(p.n,88,78,148);ctx.fillText(p.n,88,76,148)
+   if(p.mode){
+    ctx.fillStyle=p.mode==='arc'?'#0068a5':'#a02bd4'
+    ctx.beginPath();ctx.arc(147,27,24,0,Math.PI*2);ctx.fill()
+    ctx.fillStyle='white';ctx.font='bold 40px Arial'
+    ctx.fillText(p.mode==='arc'?'ϟ':'◆',147,28)
+   }
    texture.needsUpdate=true
   }
   number()

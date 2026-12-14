@@ -1,3 +1,4 @@
+import {ICE,ARMOR,tips,decorate,loadout,extraTargets} from './anomalies.js'
 import {medals} from './medals.js'
 import {navigation} from './menu.js'
 import {archive} from './archive.js'
@@ -56,14 +57,14 @@ const geometry=new RoundedBoxGeometry(.998,.998,.998,1,.105)
 const materials=[...colors,bananaYellow].map(([hi,mid,lo])=>new T.ShaderMaterial({
  uniforms:{hi:{value:new T.Color(hi).convertLinearToSRGB()},mid:{value:new T.Color(mid).convertLinearToSRGB()},lo:{value:new T.Color(lo).convertLinearToSRGB()}},
  vertexShader:`
- varying vec3 p,n;
+ varying vec3 p,n; varying float tag;
  void main(){
- p=position;n=normalMatrix*normal;
+ tag=instanceColor.r; p=position;n=normalMatrix*normal;
  gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
  }`,
  fragmentShader:`
  uniform vec3 hi,mid,lo;
- varying vec3 p,n;
+ varying vec3 p,n; varying float tag;
  void main(){
  vec3 N=normalize(n);
  vec3 a=abs(p);
@@ -79,6 +80,26 @@ const materials=[...colors,bananaYellow].map(([hi,mid,lo])=>new T.ShaderMaterial
  c*=.90+.10*smoothstep(0.,.065,.5-edge);
  c+=.065*glow*l;
  c*=.85+.15*max(0.,N.z);
+ if(tag>.5){
+  vec2 uv=a.x>a.y&&a.x>a.z?p.yz:a.y>a.z?p.xz:p.xy;
+  float r=length(uv);
+  if(tag<1.5){
+   float frost=min(abs(uv.x),abs(abs(uv.y)-abs(uv.x)*.58));
+   c=mix(c,vec3(.45,.88,1.),.36);
+   if(frost<.042||edge>.39)c=vec3(.88,1.,1.);
+  }else if(tag<2.5){
+   if(edge>.27)c=mix(vec3(.15,.21,.32),vec3(.91,.96,1.),smoothstep(.29,.41,edge));
+   if(abs(uv.y+.09-abs(uv.x)*.7)<.065&&abs(uv.x)<.23)c=vec3(1.);
+  }else if(tag<3.5){
+   if(r<.34)c=vec3(.62,.11,.035);
+   if(abs(uv.x)+abs(uv.y)<.28)c=vec3(1.,.85,.18);
+   if(r<.105)c=vec3(1.);
+  }else{
+   if(r<.39)c=vec3(.93,.51,1.);
+   if(r<.29)c=vec3(.13,.04,.33);
+   if(r<.13)c=vec3(.45,1.,1.);
+  }
+ }
  gl_FragColor=vec4(c,1.);
  }`
 }))
@@ -156,7 +177,10 @@ function exposeNeighbors(b){
  const id=key(b.cell)
  offsets.forEach((offset,i)=>{
   const neighbor=occupied.get(id+offset)
-  if(neighbor)neighbor.faces|=1<<(i^1)
+  if(neighbor){
+   neighbor.faces|=1<<(i^1)
+   if(neighbor.kind===ICE)strip(neighbor)
+  }
  })
 }
 function init(){
@@ -171,6 +195,7 @@ function init(){
   const id=key(b.cell)
   b.faces=offsets.reduce((mask,offset,i)=>occupied.has(id+offset)?mask:mask|(1<<i),0)
  }
+ decorate(level,blocks)
  completed=shuffling=choosingLift=false;autoAt=null
  spaceChecked=false;$('blocked').hidden=true
  suctionFX=[];upper=null;liftUses=level>=12?1:0
@@ -191,8 +216,8 @@ function init(){
  started=false;drag=null;vx=vy=finish=still=0
  $('queue').replaceChildren()
 
- $('hint').hidden=level!==1;$('hand').toggleAttribute('hidden',level!==1)
- $('hint').textContent='SELECT A NOVA'
+ $('hint').hidden=level!==1&&!tips[level];$('hand').toggleAttribute('hidden',level!==1)
+ $('hint').textContent=tips[level]||'SELECT A NOVA'
  $('level').textContent='LEVEL '+level
  $('settings').hidden=$('support').hidden=$('jump').hidden=true
  const journey=$('journey')
@@ -213,6 +238,7 @@ function init(){
   same.forEach((b,index)=>{
    b.pos=new V(...b.cell.map((v,i)=>v-(shape.min[i]+shape.max[i])/2))
    b.mesh=mesh;b.index=index;b.same=same
+   mesh.setColorAt(index,new T.Color(b.kind||0,0,0))
    mesh.setMatrixAt(index,new T.Matrix4().makeTranslation(b.pos))
   })
   group.add(mesh)
@@ -228,7 +254,7 @@ function init(){
   shape.hull=Array.from(corners,k=>k.split(',').map(Number))
   fitShape()
  }
- queues=batches(level,blocks).map(q=>q.map(([color,n])=>makePiece(color,n)))
+ queues=loadout(level,blocks,batches(level,blocks)).map(q=>q.map(args=>makePiece(...args)))
  configureQueues()
  uses=level>=6?1:0
  $('magnet').hidden=level<6;$('magnetLock').hidden=level>=6
@@ -245,7 +271,7 @@ function init(){
  ctx.clearRect(0,0,392,850)
  renderer.render(scene,camera)
 }
-function makePiece(color,n){
+function makePiece(color,n,mode){
  const el=document.createElement('button')
  el.className='piece'
  el.style.setProperty('--nova',dock.sprite(color))
@@ -253,7 +279,8 @@ function makePiece(color,n){
  el.setAttribute('aria-label',names[color]+' '+n)
  colors[color].forEach((v,i)=>el.style.setProperty(['--hi','--mid','--lo'][i],v))
  $('queue').append(el)
- const p={color,n,el}
+ if(mode)el.dataset.mode=mode
+ const p={color,n,el,mode}
  el.onclick=()=>select(p)
  return p
 }
@@ -304,7 +331,7 @@ function layout(){
   const {el}=p
   const hidden=p.secret&&i>0&&!magnetic
   el.classList.toggle('mystery',hidden)
-  el.setAttribute('aria-label',hidden?'Hidden shooter':names[p.color]+' '+p.n)
+  el.setAttribute('aria-label',hidden?'Hidden shooter':(p.mode?p.mode+' ':'')+names[p.color]+' '+p.n)
   el.style.left=(174+(j-(queues.length-1)/2)*64)+'px'
   el.style.top=((choosing?588:624)+i*step)+'px'
   // Lower rows sit closer to the viewer, independently of selection order.
@@ -692,21 +719,50 @@ function target(p){
  }
  return best
 }
-function launch(p,i,b){
+function acquire(p,active){
+ if(p.mode==='prism'&&p.relay){
+  for(const donor of active){
+   if(!donor?.n||donor.color===p.color||donor.arrive+.21>clock)continue
+   const b=target({color:donor.color,x:p.x})
+   if(b)return {b,source:donor}
+  }
+ }
+ const b=target(p)
+ if(b)return {b,source:p}
+ if(p.mode==='prism'&&!p.relay){p.relay=true;return acquire(p,active)}
+}
+function launch(p,source,b){
  p.velocity=Math.min(18,p.velocity+13)
  const s=project(b)
  const raised=p===upper
  const origin=raised?510:565,reach=raised ? .72 : 1
  b.busy=true;p.aim=T.MathUtils.clamp(Math.atan2(s.x-p.x,origin-10-s.y),-.52,.52)
  p.next+=(level===1 ? .049 : .032)/pace.rate
- shots.push({b,color:colors[p.color][0],x:p.x+Math.sin(p.aim)*40*reach,y:origin-28*reach*Math.cos(p.aim),start:clock,duration:Math.hypot(s.x-p.x,s.y-origin+20)/(1030*pace.travel)})
- p.n--;p.number()
+ const start=clock,duration=Math.hypot(s.x-p.x,s.y-origin+20)/(1030*pace.travel)
+ const extras=extraTargets(b,p.mode,source.n-1)
+ for(const [j,{target,from,style}] of extras.entries()){
+  target.busy=true
+  shots.push({b:target,from,style,start:start+duration+(style==='arc'?j*.075:0),duration:style==='portal'?.16:.09})
+ }
+ shots.push({b,color:colors[source.color][0],x:p.x+Math.sin(p.aim)*40*reach,y:origin-28*reach*Math.cos(p.aim),start,duration})
+ if(p.mode==='prism')p.relay=source===p
+ source.n-=1+extras.length;source.number()
  if(ac&&ac.currentTime>=laserAt){laserAt=ac.currentTime+.045;tone(940,266,.068,.019)}
- if(!p.n){
+ if(!source.n){
   releaseEmpty();updateBoosts()
  }
 }
+function strip(b){
+ b.kind=0
+ b.mesh.setColorAt(b.index,new T.Color(0,0,0))
+ b.mesh.instanceColor.needsUpdate=true
+}
 function burst(b,s,silent=false){
+ if(!silent&&b.kind===ARMOR){
+  strip(b);b.busy=false;still=0
+  tone(1050,480,.08,.025)
+  return
+ }
  if(!silent)awards.hit(clock)
  spaceChecked=false
  occupied.delete(key(b.cell))
@@ -715,6 +771,8 @@ function burst(b,s,silent=false){
  if(last!==b){
   last.index=b.index;b.same[b.index]=last
   b.mesh.setMatrixAt(b.index,new T.Matrix4().makeTranslation(last.pos))
+  b.mesh.setColorAt(b.index,new T.Color(last.kind||0,0,0))
+  b.mesh.instanceColor.needsUpdate=true
   b.mesh.instanceMatrix.needsUpdate=true
  }
  b.mesh.count--
@@ -782,7 +840,30 @@ function effects(dt){
  })
  shots=shots.filter(o=>{
   const s=project(o.b),t=(clock-o.start)/o.duration
-  if(t>=1){burst(o.b,s);return false}
+  if(t<0)return true
+  if(t>=1){
+   if(o.b.kind===ICE&&t<1+.58/o.duration){
+    glow(s.x,s.y,12,'#77eeff')
+    return true
+   }
+   burst(o.b,s);return false
+  }
+  if(o.style){
+   const a=project(o.from)
+   ctx.save()
+   ctx.strokeStyle=o.style==='portal'?'#e797ff':o.style==='arc'?'#97fcff':'#ffb046'
+   ctx.lineWidth=2;ctx.globalAlpha=1-.6*t
+   ctx.beginPath()
+   if(o.style==='arc'){
+    ctx.moveTo(a.x,a.y)
+    for(let j=1;j<=6;j++)ctx.lineTo(a.x+(s.x-a.x)*j/6,a.y+(s.y-a.y)*j/6+(j===6?0:j%2?4:-4))
+   }else{
+    ctx.arc(a.x,a.y,5+t*22,0,Math.PI*2)
+    if(o.style==='portal'){ctx.moveTo(s.x+24-t*18,s.y);ctx.arc(s.x,s.y,24-t*18,0,Math.PI*2)}
+   }
+   ctx.stroke();ctx.restore()
+   return true
+  }
   const dx=s.x-o.x,dy=s.y-o.y,x=o.x+t*dx,y=o.y+t*dy,k=Math.min(t,.095/o.duration)
   ctx.save()
   ctx.globalCompositeOperation='lighter'
@@ -837,14 +918,14 @@ function loop(now){
    tone(f,f,.53,.016,true);nextNote=clock+.37
   }
   const actives=upper?[...docks,upper]:docks
-  actives.forEach((p,i)=>{
+  actives.forEach(p=>{
    if(!p||clock<p.next)return
    // Accumulate the fractional interval, so short intervals still work at 30/60 Hz.
    p.next=Math.max(p.next,clock-dt)
    while(p.n&&clock>=p.next){
-    const b=target(p)
-    if(!b){p.next=clock+.07;p.aim=0;break}
-    launch(p,i,b)
+    const hit=acquire(p,actives)
+    if(!hit){p.next=clock+.07;p.aim=0;break}
+    launch(p,hit.source,hit.b)
    }
   })
   still+=dt
