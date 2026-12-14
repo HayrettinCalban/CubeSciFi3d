@@ -1,0 +1,28 @@
+# CubeSciFi3D
+
+20 bölümlük, döndürülebilir 3B modeller ve NOVA 01 lazer atıcıları içeren tarayıcı oyunu. Masaüstü ve dokunmatik ekranları destekler.
+
+## Oyna
+
+Depoyu indirip kök dizindeki `index.html` dosyasını WebGL 2 destekleyen bir tarayıcıda aç. Oyun çevrimdışı çalışır. İlerleme ve Nova Gold bakiyesi tarayıcıda saklanır.
+
+Ön sıradan bir atıcı seç, ardından modeli sürükleyerek aynı renkteki küpleri görünür hale getir. Bağlı atıcılar birlikte ön sıraya geldiğinde seçilebilir. Boş yuva sayısı bekleyen atıcı sayısını geçerse kalanlar otomatik yerleşir. Her bölüm sonunda 30 Nova Gold kazanırsın.
+
+## Geliştirme
+
+Node.js 22.12 veya üzeri ve npm gerekir. Testler ve önizleme araçları için Google Chrome kurulu olmalıdır.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+- `src/` oyun mantığını, 20 modelin geometrisini, arayüzü ve küçük görselleri içerir.
+- `nova/` NOVA 01 modelinin kaynağını, GLB dosyasını ve 3B inceleme aracını içerir. `npm run nova` ile modeli ve önizlemeyi yeniden üret.
+- `npm run thumbs` bölüm simgelerini model geometrisinden yeniden oluşturur.
+- `tests/` otomatik yerleştirme, bölüm geçişleri ve dokunmatik kontrolleri sınar.
+
+Kaynaklarda değişiklik yaptıktan sonra `npm run build` çalıştır ve güncel `index.html` dosyasını kaynaklarla birlikte kaydet.
+
+Three.js lisansı [THREE-LICENSE.txt](THREE-LICENSE.txt) dosyasındadır.
