@@ -1,10 +1,11 @@
+import {bossFight} from './boss.js'
 import {hangar} from './hangar.js'
 import {ICE,ARMOR,tips,decorate,loadout,extraTargets} from './anomalies.js'
 import {medals} from './medals.js'
 import {navigation} from './menu.js'
 import {archive} from './archive.js'
 import thumbs from './thumbs.json'
-import {buildShape,batches,missions} from './shapes.js'
+import {buildShape,batches,missions,lastLevel} from './shapes.js'
 import {createDock} from './dock.js'
 import * as T from "three"
 import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
@@ -124,10 +125,13 @@ for(const id of ['music','sound','vibration']){
 }
 let level=+read('level',1)
 let blocks,queues,docks,shots,chips,started,drag,vx,vy,finish,finalHit,still
-let shape,occupied,spin,magnetic,uses,wands,shuffling,completed,autoAt,pace
+let shape,byColor,occupied,spin,magnetic,uses,wands,shuffling,completed,autoAt,pace
 let suctionFX=[],spaceChecked=false
 let liftUses,choosingLift,upper,vacuumUses,sucking,tutorial
-const lastLevel=20
+for(let n=$('levels').children.length+1;n<=lastLevel;n++){
+ const btn=document.createElement('button')
+ btn.value=n;btn.textContent=n;$('levels').append(btn)
+}
 let initialCount,elapsed,lastSecond
 const recordKeys=Array.from({length:lastLevel},(_,i)=>'bestTime'+(i+1))
 const records=recordKeys.map(key=>Number(read(key,0)))
@@ -151,6 +155,7 @@ function updateTimer(){
  $('elapsed').textContent=formatTime(second)
 }
 const gallery=archive(renderer,camera,geometry,read,save)
+const boss=bossFight(main,tone)
 const awards=medals(read,save,gallery)
 $('library').onclick=()=>{
  if(finish||magnetic||sucking||shuffling||choosingLift||!$('settings').hidden)return
@@ -185,6 +190,8 @@ function exposeNeighbors(b){
  })
 }
 function init(){
+ boss.start(level)
+ main.classList.toggle('neonSector',level>20)
  awards.reset()
  for(const mesh of group.children)mesh.dispose()
  group.clear();dock.clear()
@@ -232,8 +239,10 @@ function init(){
   if(n===level)icon.setAttribute('aria-current','step')
   journey.append(icon)
  }
+ byColor=new Map()
  for(const color of new Set(blocks.map(b=>b.color))){
   const same=blocks.filter(b=>b.color===color)
+  byColor.set(color,same)
   const material=materials[color]
   const mesh=new T.InstancedMesh(geometry,material,same.length)
   same.forEach((b,index)=>{
@@ -294,12 +303,13 @@ function configureQueues(){
   19:[[[0,0],[1,0],[2,0],[3,0]],[[1,1],[2,2],[3,1]]],
   20:[[[0,0],[1,0],[2,0]]]
  }
+ if(level>=24)links[level]=level<32?[[[0,0],[1,0]]]:[[[0,0],[1,0]],[[2,1],[3,1]]]
  for(const coords of links[level]||[]){
   const link=coords.map(([j,i])=>queues[j][i])
   for(const p of link)p.link=link
  }
  queues.forEach((q,j)=>q.forEach((p,i)=>{
-  p.secret=i>0&&((level===8&&i<=2)||(level===9&&i===2&&j!==1)||
+  p.secret=i>0&&((level>20&&i<=1+Math.floor((level-21)/7)&&(i+j)%3!==0)||(level===8&&i<=2)||(level===9&&i===2&&j!==1)||
    (level===10&&i===2&&j===3)||(level===11&&i===1)||
    (level===18&&(i===1||i===2&&(j===0||j===3))))
  }))
@@ -607,6 +617,7 @@ function rotate(dx,dy){
 board.onpointermove=e=>{
  if(drag?.id!==e.pointerId)return
  const dx=(e.clientX-drag.x)/scale*.009,dy=(e.clientY-drag.y)/scale*.009
+ boss.drag(Math.hypot(dx,dy))
  rotate(dx,dy)
  if(Math.abs(dx)>.002)spin=Math.sign(dx)
  vx=T.MathUtils.clamp(dx*16,-2,2);vy=T.MathUtils.clamp(dy*16,-2,2);drag.time=performance.now();drag.x=e.clientX;drag.y=e.clientY
@@ -690,6 +701,7 @@ window.onkeydown=e=>{
  if(!$('settings').hidden)return
  if(['1','2','3','4'].includes(e.key))queues[e.key-1]?.[0]?.el.click()
  if(e.key==='ArrowRight'||e.key==='ArrowLeft')spin=e.key==='ArrowRight'?1:-1
+ if(e.key.startsWith('Arrow'))boss.drag(.14)
  if(e.key.startsWith('Arrow'))rotate(({ArrowRight:.14,ArrowLeft:-.14})[e.key]||0,({ArrowUp:-.14,ArrowDown:.14})[e.key]||0)
 }
 function project(b){
@@ -701,11 +713,11 @@ function target(p){
  const eye=new V(-group.position.x,-group.position.y,64).divideScalar(group.scale.x).applyQuaternion(group.quaternion.clone().invert()).toArray()
 
  let best=null,score=Infinity
- for(const b of blocks){
-  if(!b.faces||b.color!==p.color||b.busy)continue
-  const pos=b.pos.toArray(),dir=eye.map((v,i)=>v-pos[i])
+ for(const b of byColor.get(p.color)){
+  if(!b.faces||b.busy)continue
   const s=project(b),rank=Math.hypot(s.x-p.x,s.y-(p===upper?490:540))+s.z*13000
   if(rank>=score)continue
+  const dir=[eye[0]-b.pos.x,eye[1]-b.pos.y,eye[2]-b.pos.z]
   for(let a=0;a<3;a++){
    const face=2*a+(dir[a]<0?1:0)
    if(!(b.faces&(1<<face))||Math.abs(dir[a])<8/group.scale.x)continue
@@ -909,7 +921,7 @@ function loop(now){
  awards.tick(clock)
  autoSeat()
  if(!drag&&!finish){
-  rotate(dt*(vx+spin*(level===1&&!started ? .32 : .155)),vy*dt)
+  rotate(dt*(vx+spin*(level===1&&!started ? .32 : boss.speed())),vy*dt)
   vx*=Math.exp(-7*dt);vy*=Math.exp(-7*dt)
  }
  if(started&&!finish){
@@ -918,9 +930,10 @@ function loop(now){
    const f=[262,330,392,494,440,392,330,294][note++%8]
    tone(f,f,.53,.016,true);nextNote=clock+.37
   }
+  const shield=boss.tick(clock,blocks.length/initialCount)
   const actives=upper?[...docks,upper]:docks
   actives.forEach(p=>{
-   if(!p||clock<p.next)return
+   if(!p||shield||clock<p.next)return
    // Accumulate the fractional interval, so short intervals still work at 30/60 Hz.
    p.next=Math.max(p.next,clock-dt)
    while(p.n&&clock>=p.next){
@@ -929,7 +942,8 @@ function loop(now){
     launch(p,hit.source,hit.b)
    }
   })
-  still+=dt
+  if(shield)still=0
+  else still+=dt
   if(!spaceChecked&&still>2.8&&!shots.length&&blocks.length){
    spaceChecked=true
    if(outOfSpace()){
@@ -941,7 +955,9 @@ function loop(now){
  }
  dock.draw(dt,clock)
  effects(dt)
+ if(started&&!finish)boss.refresh(blocks.length/initialCount)
  if(finish){
+  boss.tick(clock,0)
   if(clock>=finish){nextLevel();return}
   if(finish-clock<=1.05){
    $('scan').hidden=false
@@ -958,7 +974,7 @@ const collection=hangar({renderer,dock,gallery,read,save,refreshQueue(){
 const nav=navigation({
  collection,
  bestTime:n=>records[n-1]?'BEST  '+formatTime(records[n-1]):'',
- renderer,gallery,awards,current:()=>level,inProgress:()=>started,
+ renderer,colors,gallery,awards,current:()=>level,inProgress:()=>started,
  sound:()=>{unlock();tone(390,720,.12,.036)},
  enter(n){
   if(n!==level||!started)jumpToOrbit()

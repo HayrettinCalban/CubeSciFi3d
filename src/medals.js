@@ -4,7 +4,7 @@ const goals=[
  ['Pathfinder','Collect 5 holograms',5,'#90adff','M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z'],
  ['Overdrive','Reach a 100-hit combo',100,'#ff977d','M3 14 12 4l9 10M5 20l7-8 7 8'],
  ['Orbital Pilot','Collect 10 holograms',10,'#d1a0ff','M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM5 12C-8 24 27 12 22 7Q21 6 18 7'],
- ['Fleet Commander','Collect all 20 holograms',20,'#60ffbe','M2 6l5 5 5-8 5 8 5-5-3 12H5ZM6 21h12']
+ ['Fleet Commander','Collect 20 holograms',20,'#60ffbe','M2 6l5 5 5-8 5 8 5-5-3 12H5ZM6 21h12']
 ]
 export function medals(read,save,gallery){
  const $=id=>document.getElementById(id)
@@ -33,7 +33,7 @@ export function medals(read,save,gallery){
  }
  function refresh(){
   flush()
-  const collected=Array.from({length:20},(_,i)=>gallery.has(i+1)).filter(Boolean).length
+  const collected=Array.from({length:40},(_,i)=>gallery.has(i+1)).filter(Boolean).length
   let unlocked=0
   $('medalList').innerHTML=goals.map(([title,description,target,color,path],i)=>{
    const value=Math.min(target,i===1||i===3?best:collected)

@@ -1,6 +1,6 @@
 // Validate level data before replacing the playable build.
 const {buildShape,batches}=require('./src/shapes.js')
-for(let level=1;level<=20;level++){
+for(let level=1;level<=40;level++){
  const {blocks}=buildShape(level)
  const left=new Map()
  for(const {color} of blocks)left.set(color,(left.get(color)||0)+1)

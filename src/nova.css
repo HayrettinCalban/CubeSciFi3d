@@ -92,14 +92,14 @@ main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent
 #closeHangar,#backMedals,#backToHome{left:15px;border:1px solid #3c658a;border-radius:14px;font:34px/30px Arial;background:#112546}
 #hangar h2,#medals h2,#atlas h2{background:none;padding:0;color:#dbfaff;font:900 24px Arial;margin:25px auto 5px}
 #explored,#routeStatus{font:700 12px Arial;letter-spacing:1.8px;color:#94e6ff;margin:0;text-transform:uppercase}
-#pathway,#systems{position:absolute;inset:93px 0 auto;width:392px;height:600px}
-#systems button{position:absolute;width:62px;height:62px;border:1px solid #6588b5;border-radius:50%;background:radial-gradient(circle at 40% 20%,#2f5382,#0c1936 77%);box-shadow:0 0 0 4px #081632;transition:transform .17s}
-#systems button img{width:46px;height:46px;object-fit:contain}
+#systems{position:absolute;left:0;top:129px;width:392px;height:580px;touch-action:none}
+#systems button{position:absolute;left:0;top:0;width:64px;height:64px;border:1px solid #6dbcf360;border-radius:50%;background:transparent;box-shadow:inset 0 0 12px #44baff30}
+
 #systems button b{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);background:#122748;border:1px solid #608aba;font:800 13px/20px Arial;min-width:27px;border-radius:9px}
 #systems .cleared{border:2px solid #56f3c6}
 #systems .cleared:before{content:'✓';position:absolute;top:-4px;right:-3px;width:18px;font-size:13px;line-height:18px;color:#002435;background:#56f3c6;border-radius:50%}
 #systems .here b{color:#15203b;background:#ffd56f;border-color:#ffecb1;text-shadow:none}
-#systems button[aria-pressed=true]{border:2px solid #96fcff;transform:scale(1.11);box-shadow:0 0 0 3px #0f365f,0 0 0 5px #49dfff,0 0 24px #09deffc9}
+#systems button[aria-pressed=true]{border:2px solid #96fcff;box-shadow:0 0 0 3px #0f365f,0 0 0 5px #49dfff,0 0 24px #09deffc9}
 #mapInfo{position:absolute;bottom:38px;left:16px;right:16px;text-align:left;padding:21px 14px}
 #routeName{display:block;margin-top:6px;font:900 17px Arial}
 #routeStatus{font-size:10px}
@@ -161,3 +161,37 @@ main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent
 #frames .worn:after{content:'✓';position:absolute;bottom:1px;left:0;width:100%;color:#7affcc;font-size:16px}
 #equip{position:absolute;top:709px;left:45px;width:302px;height:65px;font:900 20px Arial;letter-spacing:2px}
 #equip:disabled{background:#1a3758;color:#b5e2ff;border-color:#537da6;box-shadow:none;opacity:1}
+
+#grid{position:relative;max-height:282px;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+#settings #levels{margin:10px 24px 0;gap:5px}
+#settings #levels button{height:41px;font-size:18px}
+#settings #backJump{margin-top:12px}
+main.neonSector:not(.flying){background:radial-gradient(ellipse at 43% 35%,#392973,#171137 50%,#070f22 94%)}
+#bossPanel,#shieldField,.boss #journey{display:none}
+.boss #bossPanel{position:absolute;width:204px;top:77px;left:94px;font:900 12px Arial;letter-spacing:.6px;color:#ffafc5}
+#vitals{width:100%;height:9px;border-radius:5px;overflow:hidden;margin-top:6px;background:linear-gradient(90deg,#ff457e,#ff9574 var(--hp),#311a36 var(--hp));box-shadow:0 0 8px #ff2f6477}
+#vitals:after{content:'';display:block;height:100%;background:linear-gradient(90deg,#0e153e 2px,transparent 2px) 0 0/calc(100% / var(--steps)) 100%}
+.guarded #shieldField{display:block;position:absolute;left:17px;top:147px;width:358px;height:358px;border-radius:50%;border:2px solid #89f7ff;background:radial-gradient(transparent 45%,#50faff55 98%);box-shadow:0 0 14px #00deff,inset 0 0 30px #65baff;pointer-events:none}
+.guarded #bossPanel{color:#92ffff;font-size:11px;letter-spacing:0}
+.boss #bossPanel{display:grid;grid-template-columns:1fr auto;row-gap:1px;text-align:left}
+#bossName{white-space:nowrap}
+#vitals{grid-column:1/-1}
+.guarded #shieldField:after{content:'';position:absolute;inset:7px;border:2px dashed #9eefff;border-radius:50%}
+
+main.flying:has(#atlas:not([hidden])) #board canvas{top:129px}
+main.flying:has(#atlas.purple:not([hidden])){background:radial-gradient(ellipse at 25% 70%,#4c186d,transparent 62%),radial-gradient(ellipse at 88% 28%,#4b2083,transparent 58%),#080920}
+#galaxies{position:absolute;top:85px;left:15px;right:15px;display:flex;gap:7px}
+#galaxies button{flex:1;height:39px;background:#121d39;color:#abc8e4;border:1px solid #436283;border-radius:12px;font:bold 13px Arial}
+#galaxies button[aria-pressed=true]{color:#aaffff;background:#14446a;border-color:#6ef2ff}
+#galaxies #neon[aria-pressed=true]{color:#ffeaff;background:#652c94;border-color:#f4a0ff}
+#systems .bossNode{border-color:#ff7194;box-shadow:inset 0 0 14px #ff30587a,0 0 10px #ff306445}
+#systems .bossNode b{background:#981441;color:#fff;border-color:#ff9eaa}
+#systems .bossNode b:before{content:'BOSS ';font-size:10px}
+#systems .bossNode b{min-width:61px}
+#systems .bossNode.here b{background:#ffd56f;color:#14204a}
+#systems button[aria-pressed=true]{outline:2px solid #b8ffff;outline-offset:3px}
+#atlas h2{margin-top:19px}
+#mapInfo{bottom:31px}
+
+.archiving #queue,.sucking #queue{display:none!important}
+#grid{scrollbar-color:#54bce4 #142745}

@@ -28,7 +28,7 @@ const assert=require('node:assert/strict')
  await snap('Boost')
  const icons=await p.evaluate(async()=>{
  let out=[]
- for(let i=1;i<=20;i++){
+ for(let i=1;i<=40;i++){
  document.querySelector('#levels').children[i-1].click()
  const im=document.querySelector('[aria-current=step]')
  await im.decode()
@@ -37,7 +37,7 @@ const assert=require('node:assert/strict')
  }
  return out
  })
- await p.setViewportSize({width:900,height:720})
+ await p.setViewportSize({width:900,height:1440})
  await p.evaluate(list=>{
  document.body.insertAdjacentHTML('beforeend','<section style="position:fixed;inset:0;z-index:100;background:#060e21;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:10px">'+list.map(([src,n],i)=>'<div style="text-align:center;background:#142744;border-radius:14px;height:167px;font:600 14px Arial;color:#e2f4ff"><img style="display:block;margin:10px auto" src="'+src+'">'+(i+1)+' · '+n+'</div>').join('')+'</section>')
  },icons)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {buildShape,missions} from './shapes.js'
+import {buildShape,missions,lastLevel} from './shapes.js'
 import thumbs from './thumbs.json'
 
 export function archive(renderer,camera,geometry,read,save){
@@ -48,14 +48,14 @@ export function archive(renderer,camera,geometry,read,save){
   scene.add(mesh)
  }
  function counter(){
-  $('total').textContent=collected.size+'/20'
-  $('archiveCount').textContent=collected.size+' / 20'
+  $('total').textContent=collected.size+'/'+lastLevel
+  $('archiveCount').textContent=collected.size+' / '+lastLevel
  }
  counter()
  function open(){
   panel.hidden=false
   $('grid').replaceChildren()
-  for(let n=1;n<=20;n++){
+  for(let n=1;n<=lastLevel;n++){
    const b=document.createElement('button')
    b.value=n;b.disabled=!collected.has(n)
    b.setAttribute('aria-label',b.disabled?'Locked '+n:missions[n])
@@ -67,6 +67,7 @@ export function archive(renderer,camera,geometry,read,save){
    $('grid').append(b)
   }
   show([...collected].at(-1))
+  $('grid').scrollTop=($('grid').querySelector('.chosen')?.offsetTop||0)-72
   $('return').focus()
  }
  function close(){

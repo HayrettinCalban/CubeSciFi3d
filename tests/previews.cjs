@@ -11,7 +11,7 @@ const fs=require('fs')
  await page.evaluate(()=>document.getElementById('play').click())
   const thumbs=await page.evaluate(()=>{
    const result=[]
-   for(let level=1;level<=20;level++){
+   for(let level=1;level<=40;level++){
     document.querySelector('#levels button[value="'+level+'"]').click()
     const source=document.querySelector('#board canvas')
     const a=document.createElement('canvas')

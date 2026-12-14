@@ -11,7 +11,7 @@ export function hangar({renderer,dock,gallery,read,save,refreshQueue}){
  const $=id=>document.getElementById(id)
  function count(){
   let n=0
-  for(let i=1;i<=20;i++)if(gallery.has(i))n++
+  for(let i=1;i<=40;i++)if(gallery.has(i))n++
   return n
  }
  const stage=dock.studio()

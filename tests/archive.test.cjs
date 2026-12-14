@@ -15,7 +15,7 @@ const assert=require('node:assert/strict')
  await p.tap('.piece:enabled')
  await p.evaluate(()=>{
  const interval=setInterval(()=>{
-  if(document.querySelector('#total').textContent!=='0/20'){clearInterval(interval);return}
+  if(document.querySelector('#total').textContent!=='0/40'){clearInterval(interval);return}
   document.querySelectorAll('.piece:enabled').forEach(b=>b.click())
  },240)
  })

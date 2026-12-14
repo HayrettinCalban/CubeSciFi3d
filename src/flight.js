@@ -104,7 +104,8 @@ export function flight(renderer){
  scene.add(dust)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let time=0
- return function draw(dt,map){
+ const vessel=ship.clone()
+ return {vessel,draw(dt,map){
   if(!reduced)time+=dt
   ship.visible=!map
   giant.g.position.set(map?205:146,map?25:-22,-300)
@@ -121,4 +122,4 @@ export function flight(renderer){
   for(const j of engines)j.scale.y=1+Math.sin(time*22)*.07
   renderer.render(scene,camera)
  }
-}
+}}

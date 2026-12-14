@@ -15,7 +15,7 @@ export const tips={
  10:'PORTAL  ·  Twin rings transmit a hit'
 }
 export function decorate(level,blocks){
- const types=plans[level]||[]
+ const types=level>20?[ICE,ARMOR,BLAST,PORTAL,...(level>=30?[ARMOR]:[])]:plans[level]||[]
  if(!types.length)return
  let seed=level*997
  const pool=blocks.filter(b=>b.faces)
@@ -26,7 +26,7 @@ export function decorate(level,blocks){
   ;[pool[i],pool[j]]=[pool[j],pool[i]]
  }
  const partners=new Map()
- pool.slice(0,Math.ceil(pool.length/11)).forEach((b,i)=>{
+ pool.slice(0,Math.ceil(pool.length*(level>20 ? .105+(level-20)*.006: .055+level*.002))).forEach((b,i)=>{
   b.kind=types[i%types.length]
   if(b.kind!==PORTAL)return
   const other=partners.get(b.color)

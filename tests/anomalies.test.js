@@ -3,7 +3,7 @@ import {Vector3} from 'three'
 import {buildShape,batches} from '../src/shapes.js'
 import {decorate,loadout,extraTargets,ARMOR,ICE,BLAST,PORTAL} from '../src/anomalies.js'
 
-for(let level=1;level<=20;level++){
+for(let level=1;level<=40;level++){
  const {blocks}=buildShape(level)
  const cells=new Set(blocks.map(b=>b.cell.join()))
  for(const b of blocks){
