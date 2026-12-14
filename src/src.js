@@ -1,3 +1,4 @@
+import {archive} from './archive.js'
 import thumbs from './thumbs.json'
 import {buildShape,batches,missions} from './shapes.js'
 import {createDock} from './dock.js'
@@ -12,7 +13,6 @@ const scene=new T.Scene(), camera=new T.PerspectiveCamera(2*Math.atan(290/(38.8*
 camera.position.z=64
 camera.updateMatrixWorld()
 const fx=$('fx'),ctx=fx.getContext('2d')
-const celebration=$('confetti'), confettiCtx=celebration.getContext('2d')
 let scale,ox,oy
 function resize(){
  scale=Math.min(innerWidth/392,innerHeight/850)
@@ -23,9 +23,6 @@ function resize(){
  // Shots stay in the board's stacking context, below the booster overlays.
  fx.width=Math.round(392*scale*d);fx.height=Math.round(850*scale*d)
  ctx.setTransform(fx.width/392,0,0,fx.height/850,0,0)
- celebration.width=innerWidth*d;celebration.height=innerHeight*d
- celebration.style.width=innerWidth+'px';celebration.style.height=innerHeight+'px'
- confettiCtx.setTransform(d*scale,0,0,d*scale,d*ox,d*oy)
 }
 window.onresize=resize;resize()
 const colors=[
@@ -101,12 +98,20 @@ for(const id of ['music','sound','vibration']){
  $(id).checked=read(id,id==='vibration'?'0':'1')==='1'
  $(id).onchange=()=>{save(id,+$(id).checked);tone(440,650,.1)}
 }
-let level=+read('level',1),money=+read('money',1000)
-let blocks,queues,docks,shots,chips,started,drag,vx,vy,finish,confetti,still
+let level=+read('level',1)
+let blocks,queues,docks,shots,chips,started,drag,vx,vy,finish,finalHit,still
 let shape,occupied,spin,magnetic,uses,wands,shuffling,completed,autoAt,pace
 let suctionFX=[],spaceChecked=false
 let liftUses,choosingLift,upper,vacuumUses,sucking,tutorial
 const lastLevel=20
+const gallery=archive(renderer,camera,geometry,read,save)
+$('library').onclick=()=>{
+ if(finish||magnetic||sucking||shuffling||choosingLift||!$('settings').hidden)return
+ drag=null;main.classList.add('archiving');gallery.open()
+}
+$('return').onclick=()=>{
+ main.classList.remove('archiving');gallery.close();renderer.render(scene,camera)
+}
 const lessons={
  6:['Magnet','Select any shooter!','claimed'],
  8:['Hidden Shooter','Tap to reveal!','hiddenClaimed'],
@@ -154,14 +159,14 @@ function init(){
  main.classList.toggle('tutorial',tutorial)
  main.classList.toggle('coffee',tutorial)
  main.classList.toggle('hard',level===19)
- docks=Array(5).fill(null);shots=[];chips=[];confetti=[]
+ docks=Array(5).fill(null);shots=[];chips=[];finalHit=null
  started=false;drag=null;vx=vy=finish=still=0
  $('queue').replaceChildren()
 
  $('hint').hidden=level!==1;$('hand').toggleAttribute('hidden',level!==1)
  $('hint').textContent='SELECT A NOVA'
- $('money').textContent=money;$('level').textContent='LEVEL '+level
- $('win').hidden=$('settings').hidden=$('complete').hidden=$('support').hidden=$('jump').hidden=true
+ $('level').textContent='LEVEL '+level
+ $('settings').hidden=$('support').hidden=$('jump').hidden=true
  const journey=$('journey')
  journey.hidden=false
  journey.replaceChildren()
@@ -210,7 +215,6 @@ function init(){
  setMagnet(false)
  dock.draw(0,clock)
  ctx.clearRect(0,0,392,850)
- clearConfetti()
  renderer.render(scene,camera)
 }
 function makePiece(color,n){
@@ -575,19 +579,20 @@ $('level').onclick=()=>{$('gear').click();$('jump').hidden=false}
 $('jumpBtn').onclick=()=>{$('jump').hidden=false}
 $('backJump').onclick=()=>{$('jump').hidden=true}
 $('reset').onclick=()=>{
- if(!confirm('Reset progress, coins and settings on this device?'))return
- for(const k of ['level','money',...Object.values(lessons).map(l=>l[2]),'music','sound','vibration']){
+ if(!confirm('Reset progress, collection and settings on this device?'))return
+ for(const k of ['level','models',...Object.values(lessons).map(l=>l[2]),'music','sound','vibration']){
   try{localStorage.removeItem('orbit_'+k)}catch{}
  }
  location.reload()
 }
 function nextLevel(){
- money+=30;save('money',money)
+ $('scan').hidden=true
  level=level===lastLevel?1:level+1;save('level',level)
  tone(520,1160,.32)
  init()
 }
 window.onkeydown=e=>{
+ if(gallery.active){if(e.key==='Escape')$('return').click();return}
  if(!$('blocked').hidden){if(e.key==='Escape')$('seeBoard').click();return}
  if(sucking){if(e.key==='Escape')setSuction(false);return}
 
@@ -635,6 +640,7 @@ function target(p){
  return best
 }
 function launch(p,i,b){
+ p.velocity=Math.min(18,p.velocity+13)
  const s=project(b)
  const raised=p===upper
  const origin=raised?510:565,reach=raised ? .72 : 1
@@ -642,7 +648,7 @@ function launch(p,i,b){
  p.next+=(level===1 ? .049 : .032)/pace.rate
  shots.push({b,color:colors[p.color][0],x:p.x+Math.sin(p.aim)*40*reach,y:origin-28*reach*Math.cos(p.aim),start:clock,duration:Math.hypot(s.x-p.x,s.y-origin+20)/(1030*pace.travel)})
  p.n--;p.number()
- tone(470+Math.random()*120,190,.08,.032)
+ if(ac&&ac.currentTime>=laserAt){laserAt=ac.currentTime+.045;tone(940,266,.068,.019)}
  if(!p.n){
   releaseEmpty();updateBoosts()
  }
@@ -659,14 +665,45 @@ function burst(b,s,silent=false){
  }
  b.mesh.count--
  blocks.splice(blocks.indexOf(b),1)
- if(!blocks.length)finish=clock+.5
- if(silent)return
- for(let j=0;j<(level===1?12:6);j++){
+ if(!blocks.length){
+  finish=clock+1.65;finalHit=s;gallery.collect(level);drag=null
+  $('hint').hidden=true
+ }
+ if(silent&&!finish)return
+ for(let j=0;j<(finish?54:level===1?12:6);j++){
   const a=Math.random()*6.28,v=40+Math.random()*208
   chips.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-96,r:(3+Math.random()*7)*Math.sqrt(group.scale.x),c:b.color,life:.35+Math.random()*.33,a})
  }
- tone(730+Math.random()*250,350,.074,.028)
+ fracture(b.color,!!finish)
  still=0
+}
+let noise,crackAt=0,laserAt=0
+function fracture(color,last){
+ if(!ac||!$('sound').checked||(!last&&ac.currentTime<crackAt))return
+ const now=ac.currentTime
+ crackAt=now+.04
+ if(!noise){
+  noise=ac.createBuffer(1,Math.ceil(ac.sampleRate*.23),ac.sampleRate)
+  const samples=noise.getChannelData(0)
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ }
+ const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),amp=ac.createGain()
+ src.buffer=noise
+ filter.type='bandpass';filter.frequency.value=last?850:2200+Math.random()*1500
+ const dur=last?.21:.058
+ amp.gain.setValueAtTime(last?.38:.135,now)
+ amp.gain.exponentialRampToValueAtTime(.0001,now+dur)
+ src.connect(filter).connect(amp).connect(ac.destination)
+ src.start(now);src.stop(now+dur)
+ const f=[659,784,988,1175,1318][color%5]*(.96+.08*Math.random())
+ tone(last?196:226,last?43:89,last?.35:.075,last?.13:.04)
+ tone(f,f*.84,last?.39:.1,.024)
+ if(last)tone(f*1.5,f*1.5,.48,.025)
+}
+function glow(x,y,r,color){
+ const g=ctx.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,'white');g.addColorStop(.18,color);g.addColorStop(1,color+'00')
+ ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)
 }
 function trail(x,y,u,v,width,col){
  const g=ctx.createLinearGradient(x,y,u,v)
@@ -691,10 +728,22 @@ function effects(dt){
   ctx.globalCompositeOperation='lighter'
   trail(x,y,x-k*dx,y-k*dy,7,o.color+'88')
   trail(x,y,x-k*dx,y-k*dy,2.4,'#edffff')
-  ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()
+  glow(x,y,12,o.color)
+  if(t<.38)glow(o.x,o.y,15*(1-t),o.color)
   ctx.restore()
   return true
  })
+ if(finalHit){
+  const age=1.65-(finish-clock)
+  if(age<.55){
+   dt*=.22
+   ctx.save();ctx.globalCompositeOperation='lighter'
+   ctx.globalAlpha=1-age/.55
+   glow(finalHit.x,finalHit.y,64+age*90,'#6beaff')
+   ctx.strokeStyle='#cafaff';ctx.lineWidth=2;ctx.beginPath()
+   ctx.arc(finalHit.x,finalHit.y,9+age*202,0,Math.PI*2);ctx.stroke();ctx.restore()
+  }
+ }
  chips=chips.filter(c=>{
   c.life-=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=690*dt;c.a+=dt*8
   const r=c.r*Math.min(1,c.life*3)
@@ -706,14 +755,13 @@ function effects(dt){
   return true
  })
 }
-function clearConfetti(){
- confettiCtx.clearRect(-ox/scale,-oy/scale,innerWidth/scale,innerHeight/scale)
-}
+
 let last=performance.now()
 function loop(now){
  requestAnimationFrame(loop)
  const dt=Math.min(.065,(now-last)/1000);last=now
- if(!$('blocked').hidden||tutorial||sucking||choosingLift||!$('settings').hidden||magnetic||shuffling||!$('unlock').hidden||!$('complete').hidden)return
+ if(gallery.active){gallery.draw(dt);return}
+ if(!$('blocked').hidden||tutorial||sucking||choosingLift||!$('settings').hidden||magnetic||shuffling||!$('unlock').hidden)return
  clock+=dt
  autoSeat()
  if(!drag&&!finish){
@@ -748,7 +796,14 @@ function loop(now){
  }
  dock.draw(dt,clock)
  effects(dt)
- if(finish&&clock>=finish){nextLevel();return}
+ if(finish){
+  if(clock>=finish){nextLevel();return}
+  if(finish-clock<=1.05){
+   $('scan').hidden=false
+   gallery.draw(dt,1-(finish-clock)/1.05)
+   return
+  }
+ }
  renderer.render(scene,camera)
 }
 init();requestAnimationFrame(loop)

@@ -4,9 +4,9 @@
 
 ## Oyna
 
-Depoyu indirip kök dizindeki `index.html` dosyasını WebGL 2 destekleyen bir tarayıcıda aç. Oyun çevrimdışı çalışır. İlerleme ve Nova Gold bakiyesi tarayıcıda saklanır.
+Depoyu indirip kök dizindeki `index.html` dosyasını WebGL 2 destekleyen bir tarayıcıda aç. Oyun çevrimdışı çalışır. İlerleme ve hologram koleksiyonu tarayıcıda saklanır.
 
-Ön sıradan bir atıcı seç, ardından modeli sürükleyerek aynı renkteki küpleri görünür hale getir. Bağlı atıcılar birlikte ön sıraya geldiğinde seçilebilir. Boş yuva sayısı bekleyen atıcı sayısını geçerse kalanlar otomatik yerleşir. Her bölüm sonunda 30 Nova Gold kazanırsın.
+Ön sıradan bir atıcı seç, ardından modeli sürükleyerek aynı renkteki küpleri görünür hale getir. Bağlı atıcılar birlikte ön sıraya geldiğinde seçilebilir. Boş yuva sayısı bekleyen atıcı sayısını geçerse kalanlar otomatik yerleşir. Her bölümün modeli tamamlandığında hologram arşivine eklenir. Sol üstteki küp simgesine dokunarak arşivi açabilir ve modelleri döndürebilirsin.
 
 ## Geliştirme
 

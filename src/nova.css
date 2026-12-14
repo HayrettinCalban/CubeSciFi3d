@@ -8,10 +8,6 @@ header{padding-top:21px}
 #journey{top:76px}
 #journey img{border:1px solid #61c5ed47;background:#123159}
 #journey img[aria-current]{background:#22608c;border-color:#73efff;box-shadow:0 0 11px #29d6ff6b}
-.credits{position:absolute;left:12px;top:25px;display:flex;align-items:center;height:34px;gap:4px;padding:0 10px 0 0;border:1px solid #395d80;border-radius:8px 15px 15px 8px;background:linear-gradient(120deg,#1d3650,#091525);box-shadow:inset 0 1px #ffffff1a}
-.credits svg{width:41px;height:41px;margin-left:-5px;filter:drop-shadow(0 0 4px #ffa5215e)}
-.credits #money{position:static;min-width:0;padding:0;background:none;box-shadow:none;height:auto;line-height:1;color:#ffdf85;font:800 16px Arial;font-variant-numeric:tabular-nums}
-#money:before,#money:after{display:none}
 #gear,.hard #gear{right:14px;top:19px;width:46px;height:46px;background:none;box-shadow:none;filter:none;display:grid;place-items:center}
 #gear svg{display:block;width:44px;height:44px;filter:drop-shadow(0 0 5px #27caff55)}
 #gear:hover svg{filter:drop-shadow(0 0 7px #27caff)}
@@ -42,3 +38,30 @@ header{padding-top:21px}
 #settings h2,#blocked h2{background:linear-gradient(#21517e,#10213e);color:#bffaff;box-shadow:none}
 #settings #levels button{background:#1c416e}
 #settings #levels button.current{background:#098d99}
+
+#library{position:absolute;top:21px;left:13px;display:flex;align-items:center;gap:5px;padding:6px 8px 6px 4px;border:1px solid #365d89;border-radius:12px;background:#0e233ed9;color:#9ef8ff;font:700 13px Arial}
+#library svg{filter:drop-shadow(0 0 5px #49d5ff99)}
+#space{animation:drift 28s ease-in-out infinite alternate}
+#space circle:nth-child(4n){animation:twinkle 3s ease-in-out infinite alternate}
+#space circle:nth-child(7n){animation:twinkle 4s -2s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.17) translate(-6%,-4%)}to{transform:scale(1.17) translate(6%,5%)}}
+@keyframes twinkle{from{opacity:.12}to{opacity:1}}
+#worlds{position:absolute;inset:0;pointer-events:none}
+#worlds i{position:absolute;top:141px;right:19px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 70% 76%,#0b162f 9%,#13244abc 48%,transparent 70%),repeating-linear-gradient(156deg,#426dc2 0%,#6b70ce 13%,#8f87e7 18%,#434ea5 26%);box-shadow:inset 2px 2px 4px #abdbff,0 0 20px #977cff6b;animation:float 15s ease-in-out alternate infinite;opacity:.82}
+#worlds i:first-child:after{content:"";position:absolute;inset:20px -20px;border:3px solid #9dbeff99;border-top-color:transparent;transform:rotate(-23deg);border-radius:50%;box-shadow:0 3px 1px #627dc466}
+#worlds i+i{top:421px;left:16px;width:29px;height:29px;background:radial-gradient(circle at 25% 25%,#70e5e8,#247697 31%,#101b37 69%);animation-duration:9s;animation-direction:alternate-reverse;box-shadow:inset 1px 2px 3px #a0ffff,0 0 15px #32d9ff66}
+@keyframes float{to{translate:-11px 21px}}
+@media(prefers-reduced-motion:reduce){#space,#space circle,#worlds i{animation:none!important}}
+.archiving :is(header,#queue,#boost,#hint,#hand,#slots,#dock,#dockLinks,#fx){visibility:hidden!important}
+#archive{position:absolute;inset:0;z-index:14;pointer-events:auto}
+.archiveTop{display:flex;align-items:center;gap:14px;margin:24px;color:#82faff;font:16px monospace;letter-spacing:2px}
+#return{margin-left:auto;border:1px solid #3e89a6;border-radius:10px;width:38px;height:38px}
+#inspect{height:358px;cursor:grab}
+#grid{margin:12px 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#grid button{height:64px;border:1px solid #2a567a;border-radius:13px;background:#112d4b;color:#597692;font:600 15px monospace}
+#grid img{width:55px;vertical-align:middle;filter:grayscale(1) sepia(1) saturate(4) hue-rotate(143deg)}
+#grid .chosen{box-shadow:0 0 12px #33faff66,inset 0 0 25px #1582b7;border-color:#70faff}
+#specimen,#scan{text-align:center;color:#a5fcff;font:bold 16px/39px Arial;letter-spacing:1px}
+#scan{position:absolute;top:476px;width:100%;z-index:4;text-transform:uppercase;pointer-events:none}
+#specimen:before,#scan:before{content:"";position:absolute;top:430px;left:90px;width:212px;height:20px;border-radius:50%;border:1px solid #54e5ff;box-shadow:0 0 10px #00d9ff,inset 0 0 9px #0084ff}
+#scan:before{top:-31px}

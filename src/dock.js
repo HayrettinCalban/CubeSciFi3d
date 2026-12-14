@@ -20,24 +20,26 @@ export function createDock(element,colors){
  const template=nova()
  template.head.remove(template.label)
  template.root.updateMatrixWorld()
- const grouped=new Map()
+ const grouped=new Map(), optics=template.head.getObjectByName("Optics")
  template.root.traverse(o=>{
   if(!o.isMesh)return
   const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
   g.applyMatrix4(o.matrixWorld)
-  if(!grouped.has(o.material))grouped.set(o.material,[])
-  grouped.get(o.material).push(g)
+  const key=o.material.name+(o.parent===optics?'_lens':'')
+  if(!grouped.has(key))grouped.set(key,{m:o.material,gs:[],lens:o.parent===optics})
+  grouped.get(key).gs.push(g)
  })
- const parts=[...grouped].map(([m,gs])=>{
+ const parts=[...grouped.values()].map(({m,gs,lens})=>{
   if(!m.emissiveIntensity||m.emissiveIntensity===1)m.metalness*=.45
-  return [m,mergeGeometries(gs)]
+  return [m,mergeGeometries(gs),lens]
  })
  const models=colors.map(([hi,mid])=>{
   const body=new T.Group()
-  for(const [m,g] of parts){
+  const slider=new T.Group();body.add(slider)
+  for(const [m,g,lens] of parts){
    const paint=m.clone()
    if(m===template.armor||m===template.edge)paint.color.set(m===template.edge?hi:mid)
-   body.add(new T.Mesh(g,paint))
+   ;(lens?slider:body).add(new T.Mesh(g,paint))
   }
   body.scale.setScalar(15)
   body.rotation.y=Math.PI
@@ -60,7 +62,8 @@ export function createDock(element,colors){
  function add(p){
   const base=new T.Group(),body=new T.Group()
   scene.add(base);base.add(body)
-  body.add(models[p.color].clone())
+  const model=models[p.color].clone()
+  body.add(model);p.slider=model.children[0];p.kick=0;p.velocity=0
   const canvas=document.createElement('canvas')
   canvas.width=176;canvas.height=144
   const ctx=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas)
@@ -104,6 +107,11 @@ export function createDock(element,colors){
    }
    p.angle+=(p.aim-p.angle)*(1-Math.exp(-23*dt))
    p.body.rotation.y=-p.angle
+   // A damped return spring on the optical assembly leaves the feet planted.
+   const decay=Math.exp(-31*dt),slope=p.velocity+31*p.kick
+   p.kick=(p.kick+slope*dt)*decay
+   p.velocity=(p.velocity-31*slope*dt)*decay
+   p.slider.position.z=-Math.min(.26,p.kick)
    if(p.empty!=null){
     const k=Math.min(1,(clock-p.empty)/.16)
     p.base.scale.setScalar(size*(1-k*k))

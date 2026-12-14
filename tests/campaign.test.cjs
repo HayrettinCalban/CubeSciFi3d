@@ -25,9 +25,9 @@ const {chromium}=require('playwright-core')
      if(k%8===0)document.querySelectorAll('#queue .piece:enabled').forEach(b=>b.click())
      if(k%33===0)window.onkeydown({key:'ArrowUp'})
      step(t+=50)
-     if(!$('win').hidden||!$('complete').hidden||!$('unlock').hidden)throw Error('Modal '+i)
+     if(!$('unlock').hidden)throw Error('Modal '+i)
      if($('level').textContent==='LEVEL '+(i%20+1)){
-      if(Number($('money').textContent)!==1000+i*30)throw Error('Coins')
+      if($('total').textContent!==i+'/20')throw Error('Archive')
       return k/20
      }
      if(!$('blocked').hidden)break

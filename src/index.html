@@ -13,8 +13,6 @@ canvas,#queue,#slots,header,#hint,#hand,#dock{position:absolute;inset:0;pointer-
 button{font:inherit;color:white;border:0;cursor:pointer;padding:0;pointer-events:auto;background:none;text-shadow:0 2px 1px #0008}
 header{height:105px;text-align:center;padding-top:55px;font-size:17px;text-shadow:0 2px 3px #12213e}
 header b{display:inline-block;transform:scaleX(.8)}
-#money{position:absolute;left:24px;top:56px;min-width:70px;padding:1px 5px 1px 23px;color:#855242;font-size:16px;background:linear-gradient(white,#f1d7c3);border-radius:10px;text-shadow:none;box-shadow:0 2px 4px #ffd56869}
-#money:before{content:'★';position:absolute;left:-12px;top:-4px;width:26px;height:26px;color:#fff178;background:linear-gradient(120deg,#ff8900,#ffdb00);border:3px solid #ffe241;box-shadow:inset 1px 2px 2px #c67700,0 1px 3px #75451e;line-height:26px;border-radius:50%;text-shadow:0 2px #ff9700}
 #gear{position:absolute;right:13px;top:55px;border-radius:6px;width:36px;height:36px;background:linear-gradient(#008cff,#0058f4);box-shadow:0 0 2px 1px #002246,inset 0 -3px #004aca;line-height:36px}
 #gear svg{filter:drop-shadow(0 2px 1px #002055);vertical-align:middle}
 #slots{top:557px;display:flex;justify-content:center;gap:7px;height:51px}
@@ -44,8 +42,6 @@ header b{display:inline-block;transform:scaleX(.8)}
 button{font:inherit;color:white;border:0;cursor:pointer;padding:0;pointer-events:auto;background:none;text-shadow:0 2px 1px #0008}
 header{height:105px;text-align:center;padding-top:55px;font-size:17px;text-shadow:0 2px 3px #12213e}
 header b{display:inline-block;transform:scaleX(.8)}
-#money{position:absolute;left:24px;top:56px;min-width:70px;padding:1px 5px 1px 23px;color:#855242;font-size:16px;background:linear-gradient(white,#f1d7c3);border-radius:10px;text-shadow:none;box-shadow:0 2px 4px #ffd56869}
-#money:before{content:'★';position:absolute;left:-12px;top:-4px;width:26px;height:26px;color:#fff178;background:linear-gradient(120deg,#ff8900,#ffdb00);border:3px solid #ffe241;box-shadow:inset 1px 2px 2px #c67700,0 1px 3px #75451e;line-height:26px;border-radius:50%;text-shadow:0 2px #ff9700}
 #gear{position:absolute;right:13px;top:55px;border-radius:6px;width:36px;height:36px;background:linear-gradient(#008cff,#0058f4);box-shadow:0 0 2px 1px #002246,inset 0 -3px #004aca;line-height:36px}
 #gear svg{filter:drop-shadow(0 2px 1px #002055);vertical-align:middle}
 #slots{top:557px;display:flex;justify-content:center;gap:7px;height:51px}
@@ -111,7 +107,6 @@ input:checked:after{left:32px}
 #win strong{font-size:min(12vw,6vh);transform:rotate(-13deg)}
 #win span{position:absolute;top:75%;font-size:24px}
 #fx{z-index:6;width:392px;height:850px}
-#confetti{z-index:5;position:fixed}
 :root{--sheep:none;
 --tiger:none;
 --dice:none;
@@ -125,9 +120,6 @@ body{background:linear-gradient(#283b65,#202e48)}
 #level{font-size:18px;transform:scaleX(.77);text-shadow:0 2px 2px #152243}
 
 .sheep{background-image:var(--sheep)}.bee{background-image:var(--bee)}
-#money{min-width:71px;line-height:24px;height:26px;padding:1px 6px 1px 22px;top:55px;font-size:17px}
-#money:before{content:"✦";top:-3px;width:27px;height:27px}
-#money:after{content:"+";position:absolute;top:20px;left:1px;color:#fff;background:#34b95d;line-height:15px;border-radius:5px;width:16px;font-size:16px}
 #gear{background:var(--sheep) -342px -54px /392px 850px;height:38px;width:37px;top:54px}
 #gear svg{display:none}
 #slots i{border-color:#344a6d;background:#17263f}
@@ -210,7 +202,6 @@ input:checked:after{left:38px}
 #meter b{position:absolute;width:102px;left:30px;top:-24px;height:21px;background:#f46b45;border-radius:9px 9px 0 0;line-height:21px}
 #meter i{position:absolute;left:0;height:100%;width:var(--progress,0%);background:linear-gradient(#85e300,#4cce00);box-shadow:inset 0 0 4px #377600;border-radius:8px}
 #percent{position:relative}
-#coins{width:91px;height:103px;margin:20px auto;background:var(--prize) -151px -520px /392px 850px}
 #collect{top:522px;left:95px;width:157px;height:61px;background:var(--prize) -117px -639px /392px 850px}
 button:active:not(:disabled){filter:brightness(.91)}
 .tiger{background-image:var(--tiger)}.dice{background-image:var(--dice)}
@@ -326,18 +317,14 @@ button:active:not(:disabled){filter:brightness(.91)}
 <rect x="4.5" y="7" width="29" height="17" rx="3" fill="url(#cap)"/><rect x="70.5" y="7" width="29" height="17" rx="3" fill="url(#cap)"/>
 </g></defs></svg>
 <div hidden id="suction">Tap a color to vacuum it <button aria-label="Cancel" id="stopVacuum">✕</button></div>
+<div id="worlds"><i></i><i></i></div>
+<div id="scan" hidden></div>
+<section id="archive" hidden>
+ <div class="archiveTop"><b>HOLO ARCHIVE</b><span id="archiveCount"></span><button id="return" aria-label="Close collection">✕</button></div>
+ <div id="inspect"></div><div id="specimen"></div><div id="grid"></div>
+</section>
 <div id="board" aria-label="Drag to rotate"></div>
-<header><div id="mission"></div><div class="credits" title="Nova Gold">
-<svg viewBox="0 0 48 48" aria-hidden="true">
-<defs><linearGradient id="bullion" x2=".25" y2="1"><stop stop-color="#fffbc2"/><stop offset=".45" stop-color="#ffdc48"/><stop offset="1" stop-color="#ff8513"/></linearGradient></defs>
-<path d="M24 4 41 14V34L24 44 7 34V14Z" fill="#a84a09" stroke="#ffe698" stroke-width="1.6"/>
-<path d="M24 3 41 13 24 23 7 13Z" fill="#fff89c"/>
-<path d="M7 13 24 23V42L7 32Z" fill="#ffad1d"/>
-<path d="M41 13 24 23V42L41 32Z" fill="#f58012"/>
-<path d="M24 8 37 16V30L24 38 11 30V16Z" fill="url(#bullion)" stroke="#bb5e06" stroke-width="2"/>
-<path d="M24 11 27 20 35 23 27 26 24 35 21 26 13 23 21 20Z" fill="#fffefa"/>
-<path d="M5 27Q-7 46 27 32T41 14" stroke="#78edff" fill="none" stroke-width="2.2" stroke-linecap="round"/>
-</svg><span id="money"></span></div><button id="level" aria-label="Level select"></button><div id="journey" hidden></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<header><div id="mission"></div><button id="library" aria-label="Hologram collection"><svg viewBox="0 0 32 32" width="31" height="31" fill="none" stroke="#74f8ff" stroke-width="1.6" stroke-linejoin="round"><path d="M16 2 27 8 16 14 5 8Z" fill="#58e9ff77"/><path d="M5 8v12l11 6 11-6V8M16 14v12"/><path d="M2 22l14 8 14-8" stroke="#718cff"/></svg><span id="total"></span></button><button id="level" aria-label="Level select"></button><div id="journey" hidden></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M22 2 39 12V32L22 42 5 32V12Z" stroke="#4c9ad5" stroke-width="1.6" fill="#102b4b"/>
 <path d="M6 17V12L15 7M38 27V32L29 37" stroke="#7dffff" stroke-width="2.4"/>
 <path d="M13 16H31M13 22H31M13 28H31" stroke="#9addff" stroke-width="2"/>
@@ -378,14 +365,4 @@ button:active:not(:disabled){filter:brightness(.91)}
  <div class="panel sub" id="jump" hidden><h2>Level Select</h2><div id="levels" aria-label="Levels"><button value="1">1</button><button value="2">2</button><button value="3">3</button><button value="4">4</button><button value="5">5</button><button value="6">6</button><button value="7">7</button><button value="8">8</button><button value="9">9</button><button value="10">10</button><button value="11">11</button><button value="12">12</button><button value="13">13</button><button value="14">14</button><button value="15">15</button><button value="16">16</button><button value="17">17</button><button value="18">18</button><button value="19">19</button><button value="20">20</button></div><button id="backJump">Back</button></div>
 </div>
 <div id="blocked" class="overlay" hidden><div class="panel"><h2>Out of Space</h2><p>No matching cubes on the outside.<br>Use a booster or try again.</p><button id="seeBoard">See Board</button><button id="tryAgain">Retry</button></div></div>
-<div id="complete" class="overlay" hidden>
- <div class="panel">
-  <h2>Level Complete!</h2><strong id="wonLevel"></strong>
-  <div id="feature"><div id="bear" aria-hidden="true"></div><div id="meter" role="progressbar" aria-label="Next feature" aria-valuemin="0" aria-valuemax="100"><b>NEXT FEATURE</b><i></i><span id="percent"></span></div></div>
-  <div id="coins" aria-label="30 coins"></div>
-  <button id="collect">Claim</button>
- </div>
-</div>
-<div id="win" class="overlay" hidden><strong>Well Done!</strong><span>Tap to Skip</span></div>
-<canvas id="confetti"></canvas>
 <script src="game.js"></script></html>
