@@ -347,6 +347,26 @@ button:active:not(:disabled){filter:brightness(.91)}
  <div id="liftPrompt" role="group" aria-label="Select a shooter to free a slot">Select a unit to lift<button id="liftCancel" aria-label="Cancel">✕</button></div>
  <div id="liftTargets"></div>
 </div>
+<section id="flight" hidden>
+ <div id="home">
+  <button id="preferences" aria-label="Settings"></button>
+  <div class="wordmark"><strong>CUBE</strong><div>SCI<span>FI</span><b>3D</b></div></div>
+  <div id="launchpad">
+   <button id="play"><span id="playLabel"></span><small id="currentMission"></small></button>
+   <div class="destinations">
+    <button id="route"><svg viewBox="0 0 32 32"><path d="M6 24 14 9l12 10M6 24l20-5"/><circle cx="6" cy="24" r="4"/><circle cx="14" cy="9" r="5"/><circle cx="26" cy="19" r="4"/></svg>Galaxy Map</button>
+    <button id="collection"><svg viewBox="0 0 32 32"><path d="M16 2 28 9V23L16 30 4 23V9ZM4 9l12 7 12-7M16 16v14"/></svg>Archive <small id="homeTotal"></small></button>
+   </div>
+  </div>
+ </div>
+ <div id="atlas" hidden>
+  <button id="backToHome" aria-label="Back">‹</button><h2>Galaxy Map</h2>
+  <p id="explored"></p>
+  <svg id="pathway" viewBox="0 0 392 600"></svg>
+  <div id="systems"></div>
+  <div id="mapInfo"><span id="routeStatus"></span><strong id="routeName"></strong><button id="depart">PLAY ▸</button></div>
+ </div>
+</section>
 </main>
 <div id="unlock" class="overlay" hidden><div class="panel"><h2>Unlocked!</h2><strong id="unlockTitle">Magnet</strong><div id="reward"><svg viewBox="0 0 110 110"><use href="#horseshoe"/></svg><b>x1</b></div><p id="unlockText">Select any shooter!</p><button id="claim">Claim</button></div></div>
 <div id="settings" class="overlay" hidden>
@@ -358,7 +378,7 @@ button:active:not(:disabled){filter:brightness(.91)}
   <div class="actions"><button id="resume">Continue</button><button id="retry">Retry</button></div>
   <button id="supportBtn">Support</button>
   <button id="reset">Reset Progress</button>
-  <button id="jumpBtn">Level Select</button>
+  <button id="jumpBtn">Galaxy Map</button><button id="goHome">Main Menu</button>
   <small>CubeSciFi3D · Local save</small>
  </div>
  <div class="panel sub" id="support" hidden><h2>Support</h2><p>Drag the shape to rotate it. Select the front boxes to clear matching cubes.</p><p>Tractor Beam selects a reserve unit. Quantum Shuffle mixes the queue. Anti-gravity lifts an active unit above the first slot.</p><p>Connected boxes enter together. Singularity clears one color. Dock Extension adds a sixth space. Tap LEVEL to change levels.</p><button id="backSettings">Back</button></div>

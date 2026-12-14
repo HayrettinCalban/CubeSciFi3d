@@ -7,6 +7,7 @@ const assert=require('node:assert/strict')
  p.setDefaultTimeout(4000)
  p.on('pageerror',e=>{throw e})
  await p.goto(require('url').pathToFileURL(__dirname+'/../index.html').href)
+ await p.evaluate(()=>document.getElementById('play').click())
  const snap=async n=>{await p.waitForTimeout(230);await p.screenshot({path:__dirname+'/nova'+n+'.png'})}
  const jump=async i=>{await p.tap('#level');await p.tap('#levels [value="'+i+'"]')}
  await snap(1)

@@ -1,3 +1,4 @@
+import {navigation} from './menu.js'
 import {archive} from './archive.js'
 import thumbs from './thumbs.json'
 import {buildShape,batches,missions} from './shapes.js'
@@ -563,6 +564,8 @@ board.onlostpointercapture=()=>{
 $('gear').onclick=()=>{
  if(sucking||choosingLift||magnetic||shuffling||finish||!$('unlock').hidden)return
  unlock();$('settings').hidden=false;drag=null
+ $('retry').hidden=$('goHome').hidden=nav.active()
+ $('resume').textContent=nav.active()?'Back':'Continue'
  $('support').hidden=$('jump').hidden=true
  for(const button of $('levels').children)button.classList.toggle('current',+button.value===level)
 }
@@ -576,7 +579,7 @@ $('closeSettings').onclick=$('resume').onclick
 $('supportBtn').onclick=()=>{$('support').hidden=false}
 $('backSettings').onclick=()=>{$('support').hidden=true}
 $('level').onclick=()=>{$('gear').click();$('jump').hidden=false}
-$('jumpBtn').onclick=()=>{$('jump').hidden=false}
+$('jumpBtn').onclick=()=>nav.map()
 $('backJump').onclick=()=>{$('jump').hidden=true}
 $('reset').onclick=()=>{
  if(!confirm('Reset progress, collection and settings on this device?'))return
@@ -593,6 +596,7 @@ function nextLevel(){
 }
 window.onkeydown=e=>{
  if(gallery.active){if(e.key==='Escape')$('return').click();return}
+ if(nav.key(e))return
  if(!$('blocked').hidden){if(e.key==='Escape')$('seeBoard').click();return}
  if(sucking){if(e.key==='Escape')setSuction(false);return}
 
@@ -761,6 +765,7 @@ function loop(now){
  requestAnimationFrame(loop)
  const dt=Math.min(.065,(now-last)/1000);last=now
  if(gallery.active){gallery.draw(dt);return}
+ if(nav.active()){nav.draw(dt);return}
  if(!$('blocked').hidden||tutorial||sucking||choosingLift||!$('settings').hidden||magnetic||shuffling||!$('unlock').hidden)return
  clock+=dt
  autoSeat()
@@ -806,4 +811,12 @@ function loop(now){
  }
  renderer.render(scene,camera)
 }
-init();requestAnimationFrame(loop)
+const nav=navigation({
+ renderer,gallery,current:()=>level,inProgress:()=>started,
+ sound:()=>{unlock();tone(390,720,.12,.036)},
+ enter(n){
+  if(n!==level){level=n;save('level',level);init()}
+  else renderer.render(scene,camera)
+ }
+})
+init();nav.home();requestAnimationFrame(loop)

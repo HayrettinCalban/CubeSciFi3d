@@ -6,6 +6,8 @@
 
 Depoyu indirip kök dizindeki `index.html` dosyasını WebGL 2 destekleyen bir tarayıcıda aç. Oyun çevrimdışı çalışır. İlerleme ve hologram koleksiyonu tarayıcıda saklanır.
 
+Ana menüde Play veya Continue ile kayıtlı bölümü aç. Galaxy Map üzerinden 20 bölümün her birine ulaşabilirsin. Altın renkli numara mevcut bölümü, yeşil onay işareti tamamlanan bölümleri gösterir. Ayarlardan Main Menu ile ana menüye döndüğünde aynı oturumda Continue ile hamlelerini kaybetmeden oynayabilirsin. Sayfayı yenilersen kayıtlı bölüm baştan başlar.
+
 Ön sıradan bir atıcı seç, ardından modeli sürükleyerek aynı renkteki küpleri görünür hale getir. Bağlı atıcılar birlikte ön sıraya geldiğinde seçilebilir. Boş yuva sayısı bekleyen atıcı sayısını geçerse kalanlar otomatik yerleşir. Her bölümün modeli tamamlandığında hologram arşivine eklenir. Sol üstteki küp simgesine dokunarak arşivi açabilir ve modelleri döndürebilirsin.
 
 ## Geliştirme

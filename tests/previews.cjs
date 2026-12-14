@@ -8,6 +8,7 @@ const fs=require('fs')
   page.on("pageerror",console.error)
   await page.addInitScript(()=>window.requestAnimationFrame=()=>{})
   await page.goto(require('url').pathToFileURL(__dirname+'/../index.html').href)
+ await page.evaluate(()=>document.getElementById('play').click())
   const thumbs=await page.evaluate(()=>{
    const result=[]
    for(let level=1;level<=20;level++){

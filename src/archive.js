@@ -102,5 +102,5 @@ export function archive(renderer,camera,geometry,read,save){
   }
   renderer.render(scene,camera)
  }
- return {open,close,collect,draw,get active(){return !panel.hidden}}
+ return {open,close,collect,draw,has:n=>collected.has(n),get active(){return !panel.hidden}}
 }

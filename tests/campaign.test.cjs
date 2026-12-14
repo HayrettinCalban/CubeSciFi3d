@@ -14,6 +14,7 @@ const {chromium}=require('playwright-core')
    }})
   })
   await page.goto(require('url').pathToFileURL(__dirname+'/../index.html').href)
+ await page.evaluate(()=>document.getElementById('play').click())
 
   page.on('pageerror',e=>{throw e})
   for(let i=1;i<=20;i++){
