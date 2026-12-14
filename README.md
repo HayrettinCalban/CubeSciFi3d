@@ -12,6 +12,8 @@ Ana menüde Play veya Continue ile kayıtlı bölümü aç. Galaxy Map üzerinde
 
 Bölüm görsellerinin altındaki çubuk temizlenen küplerin oranını gösterir. Sayaç ilk atıcıyı yerleştirdiğinde veya vakum kullandığında başlar. Oyun duraklatıldığında süre ilerlemez. Her bölüm için en iyi oyun süren bu tarayıcıda saklanır ve Galaxy Map üzerinde BEST satırında görünür. Önceden tamamlanan bölümlerde süre kaydetmek için bölümü yeniden bitirebilirsin.
 
+Kombo sayacı 5. isabette görünür. İki isabet arasında 1,2 saniye geçerse seri sona erer. Vakumun temizlediği küpler seriye eklenmez. Ana menünün sol üstündeki kupa simgesinden en iyi serini ve altı rozetin ilerlemesini görebilirsin. Rozetler 25 ve 100 isabetlik seriler ile 1, 5, 10 ve 20 farklı hologram için verilir.
+
 ## Geliştirme
 
 Node.js 22.12 veya üzeri ve npm gerekir. Testler ve önizleme araçları için Google Chrome kurulu olmalıdır.

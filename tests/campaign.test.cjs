@@ -35,6 +35,7 @@ const {chromium}=require('playwright-core')
      }
      if(!$('unlock').hidden)throw Error('Modal '+i)
      if($('level').textContent==='LEVEL '+(i%20+1)){
+      if(!$('combo').hidden||Number(localStorage.getItem('orbit_combo'))<5)throw Error('Combo not saved or reset')
       if(previous!==100||percent!==0||$('elapsed').textContent!=='00:00')throw Error('Progress reset')
       if(!(Number(localStorage.getItem('orbit_bestTime'+i))>0))throw Error('Missing time')
       if($('total').textContent!==i+'/20')throw Error('Archive')
@@ -49,5 +50,9 @@ const {chromium}=require('playwright-core')
    console.log(i,result)
    if(typeof result==='string')throw Error('Stalled '+i)
   }
+  await page.reload()
+  await page.evaluate(()=>document.getElementById('badges').click())
+  if(await page.locator('#medalList .earned').count()!==6)throw Error('Badges')
+  console.log('Six badges persisted')
  }finally{await browser.close()}
 })()

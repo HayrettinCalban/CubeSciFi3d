@@ -1,3 +1,4 @@
+import {medals} from './medals.js'
 import {navigation} from './menu.js'
 import {archive} from './archive.js'
 import thumbs from './thumbs.json'
@@ -128,6 +129,7 @@ function updateTimer(){
  $('elapsed').textContent=formatTime(second)
 }
 const gallery=archive(renderer,camera,geometry,read,save)
+const awards=medals(read,save,gallery)
 $('library').onclick=()=>{
  if(finish||magnetic||sucking||shuffling||choosingLift||!$('settings').hidden)return
  drag=null;main.classList.add('archiving');gallery.open()
@@ -158,6 +160,7 @@ function exposeNeighbors(b){
  })
 }
 function init(){
+ awards.reset()
  for(const mesh of group.children)mesh.dispose()
  group.clear();dock.clear()
  shape=buildShape(level);blocks=shape.blocks
@@ -607,7 +610,8 @@ $('jumpBtn').onclick=()=>nav.map()
 $('backJump').onclick=()=>{$('jump').hidden=true}
 $('reset').onclick=()=>{
  if(!confirm('Reset progress, collection and settings on this device?'))return
- for(const k of ['level','models',...recordKeys,...Object.values(lessons).map(l=>l[2]),'music','sound','vibration']){
+ awards.reset()
+ for(const k of ['level','models','combo',...recordKeys,...Object.values(lessons).map(l=>l[2]),'music','sound','vibration']){
   try{localStorage.removeItem('orbit_'+k)}catch{}
  }
  location.reload()
@@ -703,6 +707,7 @@ function launch(p,i,b){
  }
 }
 function burst(b,s,silent=false){
+ if(!silent)awards.hit(clock)
  spaceChecked=false
  occupied.delete(key(b.cell))
  exposeNeighbors(b)
@@ -819,6 +824,7 @@ function loop(now){
  if(nav.active()){nav.draw(dt);return}
  if(!$('blocked').hidden||tutorial||sucking||choosingLift||!$('settings').hidden||magnetic||shuffling||!$('unlock').hidden)return
  clock+=dt
+ awards.tick(clock)
  autoSeat()
  if(!drag&&!finish){
   rotate(dt*(vx+spin*(level===1&&!started ? .32 : .155)),vy*dt)
@@ -865,7 +871,7 @@ function loop(now){
 }
 const nav=navigation({
  bestTime:n=>records[n-1]?'BEST  '+formatTime(records[n-1]):'',
- renderer,gallery,current:()=>level,inProgress:()=>started,
+ renderer,gallery,awards,current:()=>level,inProgress:()=>started,
  sound:()=>{unlock();tone(390,720,.12,.036)},
  enter(n){
   if(n!==level||!started)jumpToOrbit()

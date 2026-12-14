@@ -2,7 +2,7 @@ import {flight} from './flight.js'
 import {missions} from './shapes.js'
 import thumbs from './thumbs.json'
 
-export function navigation({renderer,gallery,current,inProgress,bestTime,enter,sound}){
+export function navigation({renderer,gallery,awards,current,inProgress,bestTime,enter,sound}){
  const $=id=>document.getElementById(id),main=document.querySelector('main')
  const render=flight(renderer)
  let selected,fromGame=false
@@ -10,6 +10,7 @@ export function navigation({renderer,gallery,current,inProgress,bestTime,enter,s
  const format=n=>String(n).padStart(2,'0')
  const home=()=>{
   $('settings').hidden=true
+  $('medals').hidden=true;awards.refresh()
   $('home').hidden=false
   $('atlas').hidden=true
   $('flight').hidden=false
@@ -66,10 +67,18 @@ export function navigation({renderer,gallery,current,inProgress,bestTime,enter,s
   })
   select(current())
  }
+ $('badges').onclick=()=>{
+  sound();$('home').hidden=true;$('medals').hidden=false;$('backMedals').focus()
+ }
+ $('backMedals').onclick=()=>{home();$('badges').focus()}
  $('route').onclick=map
  $('backToHome').onclick=()=>fromGame?play(current()):home()
  function key(e){
   if(!active()||!$('settings').hidden)return false
+  if(!$('medals').hidden){
+   if(e.key==='Escape')$('backMedals').click()
+   return true
+  }
   if(e.key==='Escape'&&!$('atlas').hidden)$('backToHome').click()
   if(e.key==='Enter'&&document.activeElement===document.body){
    e.preventDefault()
@@ -77,5 +86,5 @@ export function navigation({renderer,gallery,current,inProgress,bestTime,enter,s
   }
   return true
  }
- return {home,map,key,active,draw:dt=>render(dt,!$('atlas').hidden)}
+ return {home,map,key,active,draw:dt=>render(dt,$('home').hidden)}
 }
