@@ -70,7 +70,7 @@ header{padding-top:21px}
 main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent 45%),radial-gradient(ellipse at 78% 28%,#193970,transparent 55%),linear-gradient(150deg,#090d24,#09172d 70%,#050916)}
 .flying :is(header,#queue,#slots,#hint,#boost,#dock,#dockLinks,#fx,#worlds,#hand){display:none!important}
 .archiving #flight{display:none}
-#preferences,#backMedals,#backToHome{position:absolute;top:25px;width:44px;height:44px;right:20px}
+#closeHangar,#preferences,#backMedals,#backToHome{position:absolute;top:25px;width:44px;height:44px;right:20px}
 #preferences svg{width:100%}
 .wordmark{position:absolute;top:75px;width:100%;transform:skew(-10deg) rotate(-4deg);font:1000 68px/.84 'Arial Black',Arial;letter-spacing:-4px;filter:drop-shadow(0 5px 0 #284d94) drop-shadow(0 9px 0 #0b1640) drop-shadow(0 0 20px #44aaff44)}
 .wordmark strong,.wordmark div{display:block;background:linear-gradient(white 35%,#b6eaff 67%,white);color:transparent;background-clip:text;-webkit-text-stroke:1px #f3ffff}
@@ -78,7 +78,7 @@ main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent
 .wordmark div{background-image:linear-gradient(#f2ffff,#61fcff 50%,#169aff 52%,#6adfff);-webkit-text-stroke:1px #7fe8ff}
 .wordmark b{font-size:32px;letter-spacing:-2px;color:#ffbb4c;-webkit-text-stroke:1px #ffe293;vertical-align:top;margin-left:5px}
 #launchpad{position:absolute;bottom:66px;left:28px;right:28px}
-#play,#depart{background:linear-gradient(175deg,#afffff,#43e6f9 55%,#30caff);border:1px solid #cefaff;border-radius:19px;box-shadow:inset 0 3px #ffffff7a,0 5px #1568a0,0 9px 20px #15bbf337;color:#072244;text-shadow:none}
+#equip,#play,#depart{background:linear-gradient(175deg,#afffff,#43e6f9 55%,#30caff);border:1px solid #cefaff;border-radius:19px;box-shadow:inset 0 3px #ffffff7a,0 5px #1568a0,0 9px 20px #15bbf337;color:#072244;text-shadow:none}
 #play{width:100%;height:85px;position:relative;overflow:hidden}
 #play:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffff44,transparent 60%);animation:sweep 5s infinite}
 @keyframes sweep{0%,55%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
@@ -89,8 +89,8 @@ main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent
 .destinations button{flex:1;height:80px;font-size:14px}
 .destinations svg{display:block;margin:0 auto 7px;width:29px;stroke:#86f7ff;stroke-width:2;fill:#153757;stroke-linejoin:round}
 #homeTotal{font-size:12px;color:#83edff}
-#backMedals,#backToHome{left:15px;border:1px solid #3c658a;border-radius:14px;font:34px/30px Arial;background:#112546}
-#medals h2,#atlas h2{background:none;padding:0;color:#dbfaff;font:900 24px Arial;margin:25px auto 5px}
+#closeHangar,#backMedals,#backToHome{left:15px;border:1px solid #3c658a;border-radius:14px;font:34px/30px Arial;background:#112546}
+#hangar h2,#medals h2,#atlas h2{background:none;padding:0;color:#dbfaff;font:900 24px Arial;margin:25px auto 5px}
 #explored,#routeStatus{font:700 12px Arial;letter-spacing:1.8px;color:#94e6ff;margin:0;text-transform:uppercase}
 #pathway,#systems{position:absolute;inset:93px 0 auto;width:392px;height:600px}
 #systems button{position:absolute;width:62px;height:62px;border:1px solid #6588b5;border-radius:50%;background:radial-gradient(circle at 40% 20%,#2f5382,#0c1936 77%);box-shadow:0 0 0 4px #081632;transition:transform .17s}
@@ -145,3 +145,19 @@ main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent
 #queue .piece[data-mode]:not(.mystery):after{content:'◆';display:block;position:absolute;right:-6px;top:-4px;width:18px;height:18px;background:linear-gradient(130deg,#ef6dff,#604fff,#09d6ee);color:white;line-height:17px;font-size:13px;border:1px solid white;border-radius:50%;text-shadow:none;box-shadow:0 0 7px #9c70ff}
 #queue .piece[data-mode=arc]:not(.mystery):after{content:'ϟ';font:bold 17px/17px Arial;color:#baffff;background:#0656aa}
 #hint{font-size:13px;letter-spacing:.3px}
+
+#openHangar{position:absolute;top:516px;left:98px;width:196px;height:49px;border:1px solid #527daa;background:linear-gradient(125deg,#244b73,#112446);display:flex;align-items:center;justify-content:center;gap:12px;border-radius:24px;font-size:16px}
+#openHangar svg{width:27px;fill:none;stroke:#87f9ff;stroke-width:2;stroke-linejoin:round}
+#frameCount{color:#92f9ff}
+#orbitFrame{position:absolute;top:86px;width:100%;height:382px;touch-action:none;cursor:grab;color:#99d5fa;letter-spacing:2px;font:700 11px Arial}
+#orbitFrame:active{cursor:grabbing}
+#frameName{position:absolute;left:0;width:100%;top:471px;font:900 29px Arial;letter-spacing:3px;text-transform:uppercase}
+#frameInfo{position:absolute;left:0;width:100%;top:514px;font:700 14px Arial;color:#91e7ff}
+#frames{position:absolute;top:570px;left:14px;display:flex;gap:6px}
+#frames button{width:68px;height:95px;position:relative;border:1px solid #58749d;border-radius:14px;background:#142d51 center 7px/54px 69px no-repeat}
+#frames button[aria-pressed=true]{background-color:#215784;border:2px solid #87ffff;box-shadow:0 0 15px #1bd8fc66}
+#frames .locked:before{content:'';position:absolute;inset:0;border-radius:inherit;background:#09132f66}
+#frames .locked:after{content:'';position:absolute;left:28px;bottom:6px;width:10px;height:8px;background:#b4c9e2;border-radius:2px;box-shadow:0 -4px 0 -2px #102645,0 -6px 0 -1px #b4c9e2}
+#frames .worn:after{content:'✓';position:absolute;bottom:1px;left:0;width:100%;color:#7affcc;font-size:16px}
+#equip{position:absolute;top:709px;left:45px;width:302px;height:65px;font:900 20px Arial;letter-spacing:2px}
+#equip:disabled{background:#1a3758;color:#b5e2ff;border-color:#537da6;box-shadow:none;opacity:1}

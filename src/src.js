@@ -1,3 +1,4 @@
+import {hangar} from './hangar.js'
 import {ICE,ARMOR,tips,decorate,loadout,extraTargets} from './anomalies.js'
 import {medals} from './medals.js'
 import {navigation} from './menu.js'
@@ -638,7 +639,7 @@ $('backJump').onclick=()=>{$('jump').hidden=true}
 $('reset').onclick=()=>{
  if(!confirm('Reset progress, collection and settings on this device?'))return
  awards.reset()
- for(const k of ['level','models','combo',...recordKeys,...Object.values(lessons).map(l=>l[2]),'music','sound','vibration']){
+ for(const k of ['level','models','combo','frame',...recordKeys,...Object.values(lessons).map(l=>l[2]),'music','sound','vibration']){
   try{localStorage.removeItem('orbit_'+k)}catch{}
  }
  location.reload()
@@ -950,7 +951,12 @@ function loop(now){
  }
  renderer.render(scene,camera)
 }
+const collection=hangar({renderer,dock,gallery,read,save,refreshQueue(){
+ for(const p of queues.flat())p.el.style.setProperty('--nova',dock.sprite(p.color))
+ dock.draw(0,clock)
+}})
 const nav=navigation({
+ collection,
  bestTime:n=>records[n-1]?'BEST  '+formatTime(records[n-1]):'',
  renderer,gallery,awards,current:()=>level,inProgress:()=>started,
  sound:()=>{unlock();tone(390,720,.12,.036)},

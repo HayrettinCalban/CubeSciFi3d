@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
-export function nova(){
+export function nova(style=0){
  const root=new T.Group()
  root.name='NOVA • 01'
  const skin=(name,color,metalness=.3,roughness=.29)=>new T.MeshStandardMaterial({name,color,metalness,roughness})
@@ -118,6 +118,49 @@ export function nova(){
   const a=i*Math.PI/3
   disc(white,.673*Math.cos(a),.673*Math.sin(a),1.687,.042,.025,'z',6)
   box(i%3===0?gold:night,.825*Math.cos(a),.825*Math.sin(a),1.325,.046,.156,.294,.021).rotation.z=a
+ }
+ // Cosmetic frames share the NOVA pivot, label clearance and floor plane.
+ if(style){
+  const accent=[0,0x17ff9a,0xff602d,0xbc70ff,0xffca39][style]
+  light.color.set(accent);light.emissive.set(accent);light.emissiveIntensity=1.1
+  gold.color.set(accent)
+  if(style===1){
+   // Swept ceramic fins
+   for(const s of [-1,1]){
+    box(white,s*1.27,.75,-.72,.29,.92,1.58,.13).rotation.x=.42
+    box(light,s*1.27,1.15,-.57,.17,.14,1.39).rotation.x=.42
+   }
+   ring(white,0,0,1.45,.89,.105)
+  }else if(style===2){
+   // Squared industrial shell
+   for(const s of [-1,1]){
+    box(night,s*.86,0,1.13,.38,1.68,1.19)
+    box(armor,s*.88,0,1.22,.34,1.51,1.15)
+    for(const y of [-.41,0,.41])box(light,s*.9,y,1.81,.18,.13,.04)
+    box(black,s*1.38,.29,-1.08,.68,1.5,1.08,.16)
+    for(const z of [-1.38,-1.07,-.76])box(gold,s*1.38,1.05,z,.51,.09,.16)
+   }
+  }else if(style===3){
+   // Faceted crystal crown
+   for(let i=0;i<8;i++){
+    const a=i*Math.PI/4
+    const gem=add(new T.OctahedronGeometry(.37),i%2?edge:gold,Math.cos(a)*.93,Math.sin(a)*.93,1.3)
+    gem.rotation.z=a;gem.scale.set(1,.6,1.4)
+   }
+   for(const s of [-1,1]){
+    const prism=add(new T.OctahedronGeometry(.59),gold,s*1.28,.8,-1.06)
+    prism.scale.set(.57,1.43,1);prism.rotation.z=-s*.22
+   }
+  }else if(style===4){
+   // Solar halo and segmented shoulder panels
+   ring(gold,0,0,1.04,1.18,.084)
+   ring(light,0,0,1.04,1.04,.026)
+   metal.color.set(0xe2a42b)
+   for(const s of [-1,1])for(let i=0;i<3;i++){
+    const x=s*(1.06+i*.21)
+    box(i===1?gold:white,x,.8-i*.16,-.59,.22,.68,1.9-i*.23).rotation.x=.35
+   }
+  }
  }
  return {root,head,armor,edge,light,label}
 }

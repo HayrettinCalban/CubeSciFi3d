@@ -14,6 +14,20 @@ Bölüm görsellerinin altındaki çubuk temizlenen küplerin oranını gösteri
 
 Kombo sayacı 5. isabette görünür. İki isabet arasında 1,2 saniye geçerse seri sona erer. Vakumun temizlediği küpler seriye eklenmez. Ana menünün sol üstündeki kupa simgesinden en iyi serini ve altı rozetin ilerlemesini görebilirsin. Rozetler 25 ve 100 isabetlik seriler ile 1, 5, 10 ve 20 farklı hologram için verilir.
 
+## Hangar
+
+Ana menüde Hangar düğmesini seç. Kilitli tasarımlar dahil tüm modelleri sürükleyerek döndürebilirsin. Equip ile seçtiğin tasarım hem sıradaki hem de aktif atıcılara uygulanır. Seçimin bu tarayıcıda saklanır. Tasarımlar renk eşleşmesini, kapasiteyi ve özel yetenekleri değiştirmez.
+
+| Atıcı tasarımı | Gereken farklı hologram |
+| --- | ---: |
+| Nova | 0 |
+| Glide | 3 |
+| Forge | 6 |
+| Quartz | 12 |
+| Solstice | 20 |
+
+Önceden topladığın hologramlar da sayılır. Aynı bölümü tekrar tamamlamak koleksiyon sayısını artırmaz.
+
 ## Özel küpler ve atıcılar
 
 | İlk bölüm | Özellik | Nasıl çalışır? |

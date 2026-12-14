@@ -352,6 +352,7 @@ button:active:not(:disabled){filter:brightness(.91)}
   <button id="badges" aria-label="Badges"><svg viewBox="0 0 28 28"><path d="M8 3h12v9a6 6 0 0 1-12 0ZM8 6H3q0 8 5 8M20 6h5q0 8-5 8M14 18v6M8 24h12"/></svg><span id="medalTotal"></span></button>
   <button id="preferences" aria-label="Settings"></button>
   <div class="wordmark"><strong>CUBE</strong><div>SCI<span>FI</span><b>3D</b></div></div>
+  <button id="openHangar"><svg viewBox="0 0 32 32"><path d="M3 25V10l13-6 13 6v15H3Zm6 0V13h14v12M9 17h14M9 21h14"/></svg>Hangar <small id="frameCount"></small></button>
   <div id="launchpad">
    <button id="play"><span id="playLabel"></span><small id="currentMission"></small></button>
    <div class="destinations">
@@ -359,6 +360,13 @@ button:active:not(:disabled){filter:brightness(.91)}
     <button id="collection"><svg viewBox="0 0 32 32"><path d="M16 2 28 9V23L16 30 4 23V9ZM4 9l12 7 12-7M16 16v14"/></svg>Archive <small id="homeTotal"></small></button>
    </div>
   </div>
+ </div>
+ <div id="hangar" hidden>
+  <button id="closeHangar" aria-label="Back">‹</button><h2>Hangar</h2>
+  <div id="orbitFrame">DRAG TO ROTATE</div>
+  <strong id="frameName"></strong><div id="frameInfo"></div>
+  <div id="frames"></div>
+  <button id="equip"></button>
  </div>
  <div id="medals" hidden>
   <button id="backMedals" aria-label="Back">‹</button><h2>Badges</h2>

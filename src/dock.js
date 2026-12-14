@@ -17,52 +17,75 @@ export function createDock(element,colors){
  sun.position.set(-3,6,5);scene.add(sun)
  const rim=new T.DirectionalLight(0x98deff,2.1)
  rim.position.set(2,3,-4);scene.add(rim)
- const template=nova()
- template.head.remove(template.label)
- template.root.updateMatrixWorld()
- const grouped=new Map(), optics=template.head.getObjectByName("Optics")
- template.root.traverse(o=>{
-  if(!o.isMesh)return
-  const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
-  g.applyMatrix4(o.matrixWorld)
-  const key=o.material.name+(o.parent===optics?'_lens':'')
-  if(!grouped.has(key))grouped.set(key,{m:o.material,gs:[],lens:o.parent===optics})
-  grouped.get(key).gs.push(g)
- })
- const parts=[...grouped.values()].map(({m,gs,lens})=>{
-  if(!m.emissiveIntensity||m.emissiveIntensity===1)m.metalness*=.45
-  return [m,mergeGeometries(gs),lens]
- })
- const models=colors.map(([hi,mid])=>{
-  const body=new T.Group()
-  const slider=new T.Group();body.add(slider)
-  for(const [m,g,lens] of parts){
-   const paint=m.clone()
-   if(m===template.armor||m===template.edge)paint.color.set(m===template.edge?hi:mid)
-   ;(lens?slider:body).add(new T.Mesh(g,paint))
+ const catalogs=new Map()
+ let equipped=0
+ function models(style){
+  if(catalogs.has(style))return catalogs.get(style)
+  const template=nova(style)
+  template.head.remove(template.label)
+  template.root.updateMatrixWorld()
+  const grouped=new Map(), optics=template.head.getObjectByName("Optics")
+  template.root.traverse(o=>{
+   if(!o.isMesh)return
+   const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
+   g.applyMatrix4(o.matrixWorld)
+   const key=o.material.name+(o.parent===optics?'_lens':'')
+   if(!grouped.has(key))grouped.set(key,{m:o.material,gs:[],lens:o.parent===optics})
+   grouped.get(key).gs.push(g)
+  })
+  const parts=[...grouped.values()].map(({m,gs,lens})=>{
+   if(!m.emissiveIntensity||m.emissiveIntensity===1)m.metalness*=.45
+   return [m,mergeGeometries(gs),lens]
+  })
+  const variants=colors.map(([hi,mid])=>{
+   const body=new T.Group()
+   const slider=new T.Group();body.add(slider)
+   for(const [m,g,lens] of parts){
+    const paint=m.clone()
+    if(m===template.armor||m===template.edge)paint.color.set(m===template.edge?hi:mid)
+    ;(lens?slider:body).add(new T.Mesh(g,paint))
+   }
+   body.scale.setScalar(15)
+   body.rotation.y=Math.PI
+   return body
+  })
+  catalogs.set(style,variants)
+  return variants
+ }
+ function studio(){
+  const stage=new T.Scene()
+  for(const light of scene.children)if(light.isLight)stage.add(light.clone())
+  return stage
+ }
+ const tileScene=studio()
+ function equip(style){
+  equipped=style
+  for(const p of list){
+   const model=models(style)[p.color].clone()
+   p.body.remove(p.slider.parent)
+   p.body.add(model)
+   p.slider=model.children[0]
   }
-  body.scale.setScalar(15)
-  body.rotation.y=Math.PI
-  return body
- })
+ }
  // Render the queue from the same model and camera as the active units.
  const sprites=new Map()
- function sprite(color){
-  if(sprites.has(color))return sprites.get(color)
-  const model=models[color]
-  scene.add(model);renderer.render(scene,camera);scene.remove(model)
+ function sprite(color,style=equipped){
+  const key=style*colors.length+color
+  if(sprites.has(key))return sprites.get(key)
+  const model=models(style)[color]
+  tileScene.add(model);renderer.render(tileScene,camera);tileScene.remove(model)
   const tile=document.createElement('canvas')
   tile.width=116;tile.height=148
   tile.getContext('2d').drawImage(renderer.domElement,334,192,116,148,0,0,116,148)
   const url='url('+tile.toDataURL()+')'
-  sprites.set(color,url);return url
+  sprites.set(key,url);return url
  }
  const labelShape=new T.PlaneGeometry(30,30)
  const list=new Set()
  function add(p){
   const base=new T.Group(),body=new T.Group()
   scene.add(base);base.add(body)
-  const model=models[p.color].clone()
+  const model=models(equipped)[p.color].clone()
   body.add(model);p.slider=model.children[0];p.kick=0;p.velocity=0
   const canvas=document.createElement('canvas')
   canvas.width=176;canvas.height=144
@@ -127,5 +150,5 @@ export function createDock(element,colors){
   renderer.render(scene,camera)
  }
  function clear(){for(const p of list)remove(p)}
- return {add,draw,clear,sprite}
+ return {add,draw,clear,sprite,studio,equip,preview:(style,color)=>models(style)[color].clone()}
 }

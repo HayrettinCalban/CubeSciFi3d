@@ -1,0 +1,48 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+ try{
+  const p=await b.newPage({viewport:{width:392,height:850},hasTouch:true,reducedMotion:'reduce'})
+  p.on('pageerror',e=>{throw e})
+  p.setDefaultTimeout(8000)
+  await p.goto(require('url').pathToFileURL(__dirname+'/../index.html').href)
+  const snap=async name=>{await p.waitForTimeout(260);await p.screenshot({path:__dirname+'/'+name+'.png'})}
+  const frame=i=>p.locator('#frames button').nth(i)
+  await p.tap('#openHangar')
+  await frame(4).tap()
+  assert.equal(await p.innerText('#equip'),'LOCKED')
+  assert.equal(await p.isDisabled('#equip'),true)
+  await snap('locked')
+  await p.keyboard.press('Escape')
+  for(const [n,expected] of [[3,2],[6,3],[12,4],[20,5]]){
+   await p.evaluate(n=>localStorage.setItem('orbit_models',JSON.stringify(Array.from({length:n},(_,i)=>i+1))),n)
+   await p.reload()
+   assert.equal(await p.innerText('#frameCount'),expected+'/5')
+  }
+  await p.tap('#play')
+  const sprite=()=>p.locator('.piece').first().evaluate(e=>e.style.getPropertyValue('--nova'))
+  await p.locator('.piece:enabled').first().tap()
+  await p.tap('#gear')
+  const original=await sprite(),count=await p.locator('.piece').count()
+  await p.tap('#goHome');await p.tap('#openHangar')
+  for(let i=1;i<=4;i++){
+   await frame(i).tap()
+   await p.tap('#equip')
+   assert.equal(await p.innerText('#equip'),'EQUIPPED')
+   await snap('hangar'+i)
+  }
+  await p.mouse.move(95,300);await p.mouse.down();await p.mouse.move(205,300);await p.mouse.up()
+  await snap('rotated')
+  await p.tap('#closeHangar');await p.tap('#play')
+  assert.notEqual(await sprite(),original)
+  assert.equal(await p.locator('.piece').count(),count)
+  await snap('styled')
+  await p.reload();await p.tap('#openHangar')
+  assert.equal(await p.textContent('#frameName'),'Solstice')
+  await frame(0).tap();await p.tap('#equip')
+  await p.tap('#closeHangar');await p.tap('#play')
+  assert.equal(await p.evaluate(()=>localStorage.getItem('orbit_frame')),'0')
+  console.log('Hangar unlocks, selection, mid-level switch and persistence OK')
+ }finally{await b.close()}
+})()
