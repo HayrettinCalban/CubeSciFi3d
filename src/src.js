@@ -588,11 +588,32 @@ $('reset').onclick=()=>{
  }
  location.reload()
 }
+// Draw the jump behind the controls. The new board stays interactive throughout.
+function jumpToOrbit(){
+ $('warp')?.remove()
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const layer=document.createElement('div')
+ layer.id='warp'
+ layer.setAttribute('aria-hidden','true')
+ for(let i=0;i<56;i++){
+  const ray=document.createElement('i')
+  ray.style.transform='rotate('+i*137.508+'deg) translateX('+(24+i*37%110)+'px)'
+  ray.style.width=12+i*17%58+'px'
+  layer.append(ray)
+ }
+ main.append(layer)
+ const flight=layer.animate([
+  {transform:'scale(.32)',opacity:0},
+  {transform:'scale(.91)',opacity:.86,offset:.32},
+  {transform:'scale(2.8)',opacity:0}
+ ],{duration:520,easing:'ease-out'})
+ flight.onfinish=()=>layer.remove()
+}
 function nextLevel(){
  $('scan').hidden=true
  level=level===lastLevel?1:level+1;save('level',level)
  tone(520,1160,.32)
- init()
+ init();jumpToOrbit()
 }
 window.onkeydown=e=>{
  if(gallery.active){if(e.key==='Escape')$('return').click();return}
@@ -815,6 +836,7 @@ const nav=navigation({
  renderer,gallery,current:()=>level,inProgress:()=>started,
  sound:()=>{unlock();tone(390,720,.12,.036)},
  enter(n){
+  if(n!==level||!started)jumpToOrbit()
   if(n!==level){level=n;save('level',level);init()}
   else renderer.render(scene,camera)
  }

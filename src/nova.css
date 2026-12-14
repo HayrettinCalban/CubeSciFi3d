@@ -108,3 +108,8 @@ main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent
 #settings #reset{margin-top:18px}
 #settings small{display:none}
 @media(prefers-reduced-motion:reduce){#play:after{animation:none}}
+
+#warp{position:absolute;left:0;top:134px;width:392px;height:392px;z-index:2;pointer-events:none;background:radial-gradient(circle,transparent 15%,#39bdff2e 32%,transparent 64%)}
+#warp i{position:absolute;top:50%;left:50%;height:1.5px;transform-origin:left;background:linear-gradient(90deg,transparent,#83faff);border-radius:100%}
+#warp i:nth-child(3n){background:linear-gradient(90deg,transparent,#b7a2ff)}
+.flying #warp,.archiving #warp{display:none}
