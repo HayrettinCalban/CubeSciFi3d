@@ -2,7 +2,7 @@ import {flight} from './flight.js'
 import {missions} from './shapes.js'
 import thumbs from './thumbs.json'
 
-export function navigation({renderer,gallery,current,inProgress,enter,sound}){
+export function navigation({renderer,gallery,current,inProgress,bestTime,enter,sound}){
  const $=id=>document.getElementById(id),main=document.querySelector('main')
  const render=flight(renderer)
  let selected,fromGame=false
@@ -48,6 +48,7 @@ export function navigation({renderer,gallery,current,inProgress,enter,sound}){
   Array.from($('systems').children).forEach((b,i)=>b.setAttribute('aria-pressed',i+1===n))
   $('routeStatus').textContent='Level '+format(n)+(n===current()?'  /  Current':gallery.has(n)?'  /  Cleared':'')
   $('routeName').textContent=missions[n]
+  $('bestTime').textContent=bestTime(n)
   $('depart').textContent=n===current()&&inProgress()?'RESUME':gallery.has(n)?'REPLAY':'PLAY ▸'
  }
  function map(){

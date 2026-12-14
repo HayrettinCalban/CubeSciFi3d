@@ -105,6 +105,28 @@ let shape,occupied,spin,magnetic,uses,wands,shuffling,completed,autoAt,pace
 let suctionFX=[],spaceChecked=false
 let liftUses,choosingLift,upper,vacuumUses,sucking,tutorial
 const lastLevel=20
+let initialCount,elapsed,lastSecond
+const recordKeys=Array.from({length:lastLevel},(_,i)=>'bestTime'+(i+1))
+const records=recordKeys.map(key=>Number(read(key,0)))
+function formatTime(seconds){
+ return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+function updateClearance(){
+ const cleared=initialCount-blocks.length
+ const percent=Math.floor(100*cleared/initialCount)
+ const bar=$('clearance')
+ bar.firstElementChild.style.transform='scaleX('+(cleared/initialCount)+')'
+ if(bar.getAttribute('aria-valuenow')!==String(percent)){
+  bar.setAttribute('aria-valuenow',percent)
+  $('percent').textContent=percent+'%'
+ }
+}
+function updateTimer(){
+ const second=Math.floor(elapsed)
+ if(second===lastSecond)return
+ lastSecond=second
+ $('elapsed').textContent=formatTime(second)
+}
 const gallery=archive(renderer,camera,geometry,read,save)
 $('library').onclick=()=>{
  if(finish||magnetic||sucking||shuffling||choosingLift||!$('settings').hidden)return
@@ -139,6 +161,8 @@ function init(){
  for(const mesh of group.children)mesh.dispose()
  group.clear();dock.clear()
  shape=buildShape(level);blocks=shape.blocks
+ initialCount=blocks.length;elapsed=0;lastSecond=-1
+ updateClearance();updateTimer()
  occupied=new Map(blocks.map(b=>[key(b.cell),b]))
  for(const b of blocks){
   const id=key(b.cell)
@@ -583,7 +607,7 @@ $('jumpBtn').onclick=()=>nav.map()
 $('backJump').onclick=()=>{$('jump').hidden=true}
 $('reset').onclick=()=>{
  if(!confirm('Reset progress, collection and settings on this device?'))return
- for(const k of ['level','models',...Object.values(lessons).map(l=>l[2]),'music','sound','vibration']){
+ for(const k of ['level','models',...recordKeys,...Object.values(lessons).map(l=>l[2]),'music','sound','vibration']){
   try{localStorage.removeItem('orbit_'+k)}catch{}
  }
  location.reload()
@@ -690,7 +714,13 @@ function burst(b,s,silent=false){
  }
  b.mesh.count--
  blocks.splice(blocks.indexOf(b),1)
+ updateClearance()
  if(!blocks.length){
+  const seconds=Math.max(1,Math.floor(elapsed))
+  if(!records[level-1]||seconds<records[level-1]){
+   records[level-1]=seconds
+   save(recordKeys[level-1],seconds)
+  }
   finish=clock+1.65;finalHit=s;gallery.collect(level);drag=null
   $('hint').hidden=true
  }
@@ -795,6 +825,7 @@ function loop(now){
   vx*=Math.exp(-7*dt);vy*=Math.exp(-7*dt)
  }
  if(started&&!finish){
+  elapsed+=dt;updateTimer()
   if(clock>nextNote){
    const f=[262,330,392,494,440,392,330,294][note++%8]
    tone(f,f,.53,.016,true);nextNote=clock+.37
@@ -833,6 +864,7 @@ function loop(now){
  renderer.render(scene,camera)
 }
 const nav=navigation({
+ bestTime:n=>records[n-1]?'BEST  '+formatTime(records[n-1]):'',
  renderer,gallery,current:()=>level,inProgress:()=>started,
  sound:()=>{unlock();tone(390,720,.12,.036)},
  enter(n){

@@ -10,6 +10,8 @@ Ana menüde Play veya Continue ile kayıtlı bölümü aç. Galaxy Map üzerinde
 
 Ön sıradan bir atıcı seç, ardından modeli sürükleyerek aynı renkteki küpleri görünür hale getir. Bağlı atıcılar birlikte ön sıraya geldiğinde seçilebilir. Boş yuva sayısı bekleyen atıcı sayısını geçerse kalanlar otomatik yerleşir. Her bölümün modeli tamamlandığında hologram arşivine eklenir. Sol üstteki küp simgesine dokunarak arşivi açabilir ve modelleri döndürebilirsin.
 
+Bölüm görsellerinin altındaki çubuk temizlenen küplerin oranını gösterir. Sayaç ilk atıcıyı yerleştirdiğinde veya vakum kullandığında başlar. Oyun duraklatıldığında süre ilerlemez. Her bölüm için en iyi oyun süren bu tarayıcıda saklanır ve Galaxy Map üzerinde BEST satırında görünür. Önceden tamamlanan bölümlerde süre kaydetmek için bölümü yeniden bitirebilirsin.
+
 ## Geliştirme
 
 Node.js 22.12 veya üzeri ve npm gerekir. Testler ve önizleme araçları için Google Chrome kurulu olmalıdır.

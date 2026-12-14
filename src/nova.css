@@ -113,3 +113,12 @@ main.flying{background:radial-gradient(ellipse at 20% 52%,#3a2676 0%,transparent
 #warp i{position:absolute;top:50%;left:50%;height:1.5px;transform-origin:left;background:linear-gradient(90deg,transparent,#83faff);border-radius:100%}
 #warp i:nth-child(3n){background:linear-gradient(90deg,transparent,#b7a2ff)}
 .flying #warp,.archiving #warp{display:none}
+
+#telemetry{position:absolute;top:118px;left:66px;width:260px;display:grid;grid-template-columns:50px 1fr 50px;align-items:center;font:700 12px/18px Arial;font-variant-numeric:tabular-nums;color:#c8edff;text-shadow:0 1px 3px #041833;text-align:center}
+#clearance{height:7px;background:#08172c;border:1px solid #366186;border-radius:6px;overflow:hidden;box-sizing:border-box}
+#clearance i{display:block;height:100%;background:linear-gradient(90deg,#498cff,#4af7ff);transform-origin:left}
+#percent{color:#79faff}
+#clearance[aria-valuenow="100"] i{background:#64ffce}
+#bestTime{color:#74ffdb;font:bold 12px Arial;letter-spacing:1px;margin-top:5px}
+#bestTime:empty{display:none}
+#mapInfo:has(#bestTime:not(:empty)){padding-block:12px}

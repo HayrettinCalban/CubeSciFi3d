@@ -22,12 +22,21 @@ const {chromium}=require('playwright-core')
     const $=id=>document.getElementById(id)
     window.t??=performance.now()
     $('sound').checked=$('music').checked=false
+    let previous=0
     for(let k=0;k<3200;k++){
      if(k%8===0)document.querySelectorAll('#queue .piece:enabled').forEach(b=>b.click())
      if(k%33===0)window.onkeydown({key:'ArrowUp'})
      step(t+=50)
+     const percent=Number($('clearance').getAttribute('aria-valuenow'))
+     if($('percent').textContent!==percent+'%'||percent>100)throw Error('Invalid percentage')
+     if($('level').textContent==='LEVEL '+i){
+      if(percent<previous)throw Error('Progress decreased')
+      previous=percent
+     }
      if(!$('unlock').hidden)throw Error('Modal '+i)
      if($('level').textContent==='LEVEL '+(i%20+1)){
+      if(previous!==100||percent!==0||$('elapsed').textContent!=='00:00')throw Error('Progress reset')
+      if(!(Number(localStorage.getItem('orbit_bestTime'+i))>0))throw Error('Missing time')
       if($('total').textContent!==i+'/20')throw Error('Archive')
       return k/20
      }

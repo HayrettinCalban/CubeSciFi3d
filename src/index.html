@@ -324,7 +324,7 @@ button:active:not(:disabled){filter:brightness(.91)}
  <div id="inspect"></div><div id="specimen"></div><div id="grid"></div>
 </section>
 <div id="board" aria-label="Drag to rotate"></div>
-<header><div id="mission"></div><button id="library" aria-label="Hologram collection"><svg viewBox="0 0 32 32" width="31" height="31" fill="none" stroke="#74f8ff" stroke-width="1.6" stroke-linejoin="round"><path d="M16 2 27 8 16 14 5 8Z" fill="#58e9ff77"/><path d="M5 8v12l11 6 11-6V8M16 14v12"/><path d="M2 22l14 8 14-8" stroke="#718cff"/></svg><span id="total"></span></button><button id="level" aria-label="Level select"></button><div id="journey" hidden></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<header><div id="mission"></div><button id="library" aria-label="Hologram collection"><svg viewBox="0 0 32 32" width="31" height="31" fill="none" stroke="#74f8ff" stroke-width="1.6" stroke-linejoin="round"><path d="M16 2 27 8 16 14 5 8Z" fill="#58e9ff77"/><path d="M5 8v12l11 6 11-6V8M16 14v12"/><path d="M2 22l14 8 14-8" stroke="#718cff"/></svg><span id="total"></span></button><button id="level" aria-label="Level select"></button><div id="journey" hidden></div><div id="telemetry"><time id="elapsed"></time><div id="clearance" role="progressbar" aria-label="Cubes cleared" aria-valuemin="0" aria-valuemax="100"><i></i></div><b id="percent"></b></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M22 2 39 12V32L22 42 5 32V12Z" stroke="#4c9ad5" stroke-width="1.6" fill="#102b4b"/>
 <path d="M6 17V12L15 7M38 27V32L29 37" stroke="#7dffff" stroke-width="2.4"/>
 <path d="M13 16H31M13 22H31M13 28H31" stroke="#9addff" stroke-width="2"/>
@@ -364,7 +364,7 @@ button:active:not(:disabled){filter:brightness(.91)}
   <p id="explored"></p>
   <svg id="pathway" viewBox="0 0 392 600"></svg>
   <div id="systems"></div>
-  <div id="mapInfo"><span id="routeStatus"></span><strong id="routeName"></strong><button id="depart">PLAY ▸</button></div>
+  <div id="mapInfo"><span id="routeStatus"></span><strong id="routeName"></strong><div id="bestTime"></div><button id="depart">PLAY ▸</button></div>
  </div>
 </section>
 </main>
