@@ -134,11 +134,18 @@ export function nova(style=0){
   }else if(style===2){
    // Squared industrial shell
    for(const s of [-1,1]){
-    box(night,s*.86,0,1.13,.38,1.68,1.19)
-    box(armor,s*.88,0,1.22,.34,1.51,1.15)
-    for(const y of [-.41,0,.41])box(light,s*.9,y,1.81,.18,.13,.04)
-    box(black,s*1.38,.29,-1.08,.68,1.5,1.08,.16)
-    for(const z of [-1.38,-1.07,-.76])box(gold,s*1.38,1.05,z,.51,.09,.16)
+    // Keep the faceplates on the front of the rails, clear of the circular trim.
+    const x=s*1.12
+    box(night,x,0,.92,.38,1.68,1.58)
+    box(armor,x,0,1.756,.32,1.51,.12,.045)
+    for(const y of [-.41,0,.41])box(light,x,y,1.827,.18,.13,.04,.018)
+   }
+   // Attach the rear covers in body coordinates, independent of the moving front.
+   group=head
+   for(const s of [-1,1]){
+    box(black,s*1.5,.29,-1.14,.52,1.5,.72,.11)
+    for(const z of [-1.24,-1.04])box(gold,s*1.764,.12,z,.028,.48,.085,.012).rotation.x=-.33
+    for(const z of [-1.35,-1.14,-.93])box(gold,s*1.5,1.05,z,.39,.09,.12)
    }
   }else if(style===3){
    // Faceted crystal crown
