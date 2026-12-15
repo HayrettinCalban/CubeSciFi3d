@@ -2,8 +2,8 @@ import * as T from "three"
 import {nova} from '../nova/model.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-// Orthographic view onto the five slots. Feet and body pivot together about the vertical axis.
-export function createDock(element,colors){
+// Orthographic view onto the active slots. Feet and body pivot together about the vertical axis.
+export function createDock(element, colors, i18n, isColorblind){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
  renderer.setPixelRatio(2)
  renderer.setSize(392,427)
@@ -99,13 +99,26 @@ export function createDock(element,colors){
    ctx.clearRect(0,0,176,144)
    ctx.font='900 104px "Arial Black", Arial, sans-serif'
    ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round'
-   ctx.lineWidth=16;ctx.strokeStyle='#170e10';ctx.fillStyle='#fff9eb'
+   ctx.lineWidth=16;ctx.strokeStyle='#170e10';ctx.fillStyle=p.emp?'#75eaff':'#fff9eb'
    ctx.strokeText(p.n,88,78,148);ctx.fillText(p.n,88,76,148)
    if(p.mode){
     ctx.fillStyle=p.mode==='arc'?'#0068a5':'#a02bd4'
     ctx.beginPath();ctx.arc(147,27,24,0,Math.PI*2);ctx.fill()
     ctx.fillStyle='white';ctx.font='bold 40px Arial'
     ctx.fillText(p.mode==='arc'?'ϟ':'◆',147,28)
+   }
+   if(isColorblind?.()){
+    ctx.fillStyle='#08162be0'
+    ctx.beginPath();ctx.arc(30,27,22,0,Math.PI*2);ctx.fill()
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke()
+    ctx.fillStyle='#ffffff';ctx.font='bold 30px Arial'
+    ctx.fillText(i18n.symbol(p.color),30,29)
+   }
+   if(p.emp){
+    ctx.strokeStyle='#53f4ff';ctx.lineWidth=8
+    ctx.beginPath();ctx.arc(88,76,58,0,Math.PI*2);ctx.stroke()
+    ctx.fillStyle='#ffea52';ctx.font='bold 42px Arial'
+    ctx.fillText('⚡',88,24)
    }
    texture.needsUpdate=true
   }
@@ -116,6 +129,9 @@ export function createDock(element,colors){
  }
  function remove(p){
   scene.remove(p.base);p.material.dispose();p.texture.dispose();list.delete(p)
+ }
+ function refreshNumbers(){
+  for(const p of list)p.number()
  }
  function draw(dt,clock){
   for(const p of list){
@@ -135,7 +151,7 @@ export function createDock(element,colors){
     p.base.position.y=32*Math.sin(t*Math.PI)
    }
    p.angle+=(p.aim-p.angle)*(1-Math.exp(-23*dt))
-   p.body.rotation.y=-p.angle
+   p.body.rotation.y=-p.angle+(p.emp?Math.sin(clock*42)*.07:0)
    // A damped return spring on the optical assembly leaves the feet planted.
    const decay=Math.exp(-31*dt),slope=p.velocity+31*p.kick
    p.kick=(p.kick+slope*dt)*decay
@@ -150,5 +166,5 @@ export function createDock(element,colors){
   renderer.render(scene,camera)
  }
  function clear(){for(const p of list)remove(p)}
- return {add,draw,clear,sprite,studio,equip,preview:(style,color)=>models(style)[color].clone()}
+ return {add,draw,clear,sprite,studio,equip,refreshNumbers,preview:(style,color)=>models(style)[color].clone()}
 }

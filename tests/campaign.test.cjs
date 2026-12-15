@@ -56,7 +56,7 @@ const {chromium}=require('playwright-core')
   }
   await page.reload()
   await page.evaluate(()=>document.getElementById('badges').click())
-  if(await page.locator('#medalList .earned').count()!==6)throw Error('Badges')
-  console.log('Six badges persisted')
+  if(await page.locator('#medalList .earned').count()!==11)throw Error('Badges: '+await page.locator('#medalList .earned').count())
+  console.log('Eleven campaign badges persisted (12th is Daily Voyager)')
  }finally{await browser.close()}
 })()

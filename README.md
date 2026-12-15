@@ -1,76 +1,64 @@
 # CubeSciFi3D
 
-40 bölümlük, döndürülebilir 3B modeller ve NOVA 01 lazer atıcıları içeren tarayıcı oyunu. Masaüstü ve dokunmatik ekranları destekler.
+40 bölümlük kampanya, özel modlar (Günlük Yörünge, Boss Maratonu, Sonsuz Yörünge), döndürülebilir 3B modeller ve NOVA 01 lazer atıcıları içeren çevrimdışı tarayıcı oyunu. Masaüstü, dokunmatik ekran ve PWA kurulumunu destekler.
 
 ## Oyna
 
-Depoyu indirip kök dizindeki `index.html` dosyasını WebGL 2 destekleyen bir tarayıcıda aç. Oyun çevrimdışı çalışır. İlerleme ve hologram koleksiyonu tarayıcıda saklanır.
+Depoyu indirip kök dizindeki `index.html` dosyasını WebGL 2 destekleyen bir tarayıcıda aç. Oyun tamamen çevrimdışı çalışır. İlerleme, yıldızlar, en iyi süreler, rozetler ve hangar seçimleri tarayıcıda saklanır; Ayarlar içindeki **Kayıt Aktarımı** ile cihazlar arasında yedeklenip geri yüklenebilir.
 
-Ana menüde Play veya Continue ile kayıtlı bölümü aç. Galaxy Map üzerinden 40 bölümün her birine ulaşabilirsin. Altın renkli numara mevcut bölümü, yeşil onay işareti tamamlanan bölümleri gösterir. Ayarlardan Main Menu ile ana menüye döndüğünde aynı oturumda Continue ile hamlelerini kaybetmeden oynayabilirsin. Sayfayı yenilersen kayıtlı bölüm baştan başlar.
+### Kontroller
+- **Döndürme:** 3B modeli sürükle, ok tuşlarını veya `WASD` tuşlarını kullan.
+- **Yakınlaştırma & Sıfırlama:** Fare tekerleği veya iki parmakla kıstırarak yakınlaştır; çift tık veya `R` ile varsayılan açıya dön.
+- **Seçim & Güçlendirmeler:** `1–4` ön sıradaki atıcıyı seçer; `Q` Çekici Işın, `E` Kuantum Karıştırıcı, `F` Anti-Yerçekimi, `G` Tekillik Vakumu, `X` Ek Yuva, `Esc` Duraklat.
+- **Kuyruk Vurgusu & Hedef Radarı:** Sıradaki bir atıcının üzerine gelince eşleşen küpler 3B modelde parlar; görünmeyen eşleşen küpler için kenarda yön radarı belirir.
 
-Ön sıradan bir atıcı seç, ardından modeli sürükleyerek aynı renkteki küpleri görünür hale getir. Bağlı atıcılar birlikte ön sıraya geldiğinde seçilebilir. Boş yuva sayısı bekleyen atıcı sayısını geçerse kalanlar otomatik yerleşir. Her bölümün modeli tamamlandığında hologram arşivine eklenir. Sol üstteki küp simgesine dokunarak arşivi açabilir ve modelleri döndürebilirsin.
+### Yıldızlar, Kombo ve Overdrive
+- Her bölümde süre, kombo ve güçlendirme kullanımına göre **1–3 Yıldız** kazanılır; güçlendirme kullanmadan bitirilen bölümler **Saf Yetenek** rozetine sayılır.
+- Kombo sayacı 5. isabette görünür (1,2 sn içinde zincirlenir).
+- **×25 Kombo (Overdrive):** Atış hızı +%25 artar, buzlar 2 kat hızlı çözülür, boss kalkanı %35 daha hızlı kırılır ve dinamik müzikte ekstra armoni katmanı açılır.
+- **×60 Kombo (Hyperdrive):** Atış hızı +%40 artar.
 
-Bölüm görsellerinin altındaki çubuk temizlenen küplerin oranını gösterir. Sayaç ilk atıcıyı yerleştirdiğinde veya vakum kullandığında başlar. Oyun duraklatıldığında süre ilerlemez. Her bölüm için en iyi oyun süren bu tarayıcıda saklanır ve Galaxy Map üzerinde BEST satırında görünür. Önceden tamamlanan bölümlerde süre kaydetmek için bölümü yeniden bitirebilirsin.
+## Galaksi Haritası ve Boss Savaşları
 
-Kombo sayacı 5. isabette görünür. İki isabet arasında 1,2 saniye geçerse seri sona erer. Vakumun temizlediği küpler seriye eklenmez. Ana menünün sol üstündeki kupa simgesinden en iyi serini ve altı rozetin ilerlemesini görebilirsin. Rozetler 25 ve 100 isabetlik seriler ile 1, 5, 10 ve 20 farklı hologram için verilir.
+Galaxy Map içinde **Solar System (1–20)** ve **Neon Galaxy (21–40)** arasında geçiş yapabilir, her bölümün en iyi süresini ve yıldızlarını görebilirsin. 4 boss bölümünün her biri faz geçişlerinde kendine özgü bir yetenek kullanır:
 
-## Galaksi haritası ve boss bölümleri
+| Bölüm | Boss | Evre | İmza Yetenek |
+| --- | --- | ---: | --- |
+| 10 | Rift Gate | 2 | **Kutup Tersleme:** Dönüş yönünü aniden tersine çevirir. |
+| 20 | Hypernova | 3 | **Buz Patlaması:** Eksen yalpalaması başlatır ve açık küpleri dondurur. |
+| 30 | Volt Queen | 4 | **EMP Darbesi:** Aktif bir yuvayı kalkan kırılana kadar kilitler. |
+| 40 | Eclipse Eye | 5 | **Güneş Tutulması:** Tutulma aurası, yön tersleme ve yoğun buz patlaması. |
 
-Galaxy Map içinde Solar System (Güneş Sistemi, 1–20) ve Neon Galaxy (Neon Galaksisi, 21–40) arasında geçiş yapabilirsin. Haritayı sürükleyerek bakış açısını değiştir. Bir modele dokunduğunda gemi o bölüme gider. Play ile başlat. Bölümler sırayla ilerler, 20. bölümden sonra 21. bölüm açılır. 40. bölümden sonra koleksiyon korunarak 1. bölüme dönülür.
+## Özel Modlar
 
-| Bölüm | Boss | Evre sayısı |
-| --- | --- | ---: |
-| 10 | Rift Gate | 2 |
-| 20 | Hypernova | 3 |
-| 30 | Volt Queen | 4 |
-| 40 | Eclipse Eye | 5 |
+Ana menüdeki **Modes / Modlar** ekranından üç ek moda ulaşabilirsin:
+- **Günlük Yörünge (Daily Orbit):** Her gün tarihe göre üretilen benzersiz 3B model ve özel kural (*Güçlendirmesiz*, *Sadece 4 Yuva*, *Buz Fırtınası*, *Zırhlı Çekirdek*, *Hızlı Dönüş*) + günlük seri takibi.
+- **Boss Maratonu (Boss Rush):** 4 sektör bossunu tek kronometrede art arda yen.
+- **Sonsuz Yörünge (Endless Orbit):** Katman derinliği ve hızı artan prosedürel 3B modellerle dalga dalga ilerle.
 
-Boss her evre değişiminde hızlanır ve kalkanını açar. Kalkan açıkken yeni atışlar durur. Modeli sürükleyerek ya da yön tuşlarıyla döndürerek kalkanı erken kırabilirsin. Beklersen kalkan birkaç saniye sonra kendiliğinden kapanır.
+## Hangar, Arşiv ve Rozetler
 
-İlk altı model tek katmanlıdır. Sonraki aşamalarda küp katmanlarının sayısı dörde kadar çıkar. Dönüş hızı ve özel küp yoğunluğu kademeli artar. Neon Galaksisi'nde gizli sıralar derinleşir, bağlı gruplar çoğalır ve birim başına kapasite azalır. Boss sonrasında kısa bir rahatlama bölümü gelir.
+- **Hangar (3 Sekme):**
+  - **Gövdeler (7):** Nova (0), Glide (3), Forge (6), Quartz (12), Solstice (20), Nebula (30), Eclipse (40 hologram).
+  - **Lazer Stilleri (5):** Ion (0), Plasma (15), Volt (35), Twin (60), Nova (90 yıldız).
+  - **Uzay Gemisi Kaplamaları (5):** Vanguard (0), Crimson (10), Solaris (20), Nebula (30), Eclipse (40 hologram).
+- **Hologram Arşivi:** Açılan modelleri hologram veya gerçek renkli görünümle incele, küp/katman/süre istatistiklerini gör ve doğrudan arşivden o bölümü oyna.
+- **Rozetler (12):** Hologram koleksiyonu (1–40), kombo (×25 / ×100), 4 Boss zaferi, Saf Yetenek (5 güçlendirmesiz bölüm), Yıldız Toplayıcı (60 yıldız) ve Günlük Gezgin.
 
-## Hangar
+## Erişilebilirlik ve Ayarlar
 
-Ana menüde Hangar düğmesini seç. Kilitli tasarımlar dahil tüm modelleri sürükleyerek döndürebilirsin. Equip ile seçtiğin tasarım hem sıradaki hem de aktif atıcılara uygulanır. Seçimin bu tarayıcıda saklanır. Tasarımlar renk eşleşmesini, kapasiteyi ve özel yetenekleri değiştirmez.
-
-| Atıcı tasarımı | Gereken farklı hologram |
-| --- | ---: |
-| Nova | 0 |
-| Glide | 3 |
-| Forge | 6 |
-| Quartz | 12 |
-| Solstice | 20 |
-
-Önceden topladığın hologramlar da sayılır. Aynı bölümü tekrar tamamlamak koleksiyon sayısını artırmaz.
-
-## Özel küpler ve atıcılar
-
-| İlk bölüm | Özellik | Nasıl çalışır? |
-| --- | --- | --- |
-| 3 | Buz | İsabetten sonra 0,58 saniye içinde çözülür. Yanındaki küpü kırmak buzu hemen çözer. |
-| 4 | Zırh | İlk isabet plakayı söker, ikinci isabet küpü temizler. İlgili renge ek kapasite verilir. |
-| 5 | Patlama | Yakındaki aynı renkli normal küplerden en fazla üçünü de hedefler. |
-| 7 | Prizma ◆ | Kendi renginin yanında başka aktif atıcıların renklerini de kullanır. Her isabet ilgili rengin kapasitesinden düşer. |
-| 9 | Elektrik ϟ | Aynı renkteki en fazla iki ek normal küpe sıçrar. |
-| 10 | Portal | Aynı renkli eşine isabet aktarabilir. Eşi henüz görünmese de çalışır. |
-
-Ek hedeflerin her biri bir birim kapasite harcar. Yola çıkmış bir atışın hedefi başka bir atışa ayrılmaz.
+- **Renk Körü Sembolleri:** 16 rengin tamamı için küp yüzeylerine, sıra atıcılarına ve 3B kule başlıklarına yüksek kontrastlı geometrik semboller ekler.
+- **Dil Desteği:** Ayarlardan anında **English / Türkçe** geçişi.
+- **Dinamik WebAudio Müzik:** Sektöre (Solar / Neon / Boss) ve Overdrive durumuna göre katmanlı synth müzik ve özel küp ses efektleri.
 
 ## Geliştirme
 
-Node.js 22.12 veya üzeri ve npm gerekir. Testler ve önizleme araçları için Google Chrome kurulu olmalıdır.
+Node.js 22.12 veya üzeri ve npm gerekir. Testler için Google Chrome kurulu olmalıdır.
 
 ```sh
 npm ci
 npm run build
 npm test
 ```
-
-- `src/` oyun mantığını, 40 modelin geometrisini, arayüzü ve küçük görselleri içerir.
-- `nova/` NOVA 01 modelinin kaynağını, GLB dosyasını ve 3B inceleme aracını içerir. `npm run nova` ile modeli ve önizlemeyi yeniden üret.
-- `npm run thumbs` bölüm simgelerini model geometrisinden yeniden oluşturur.
-- `tests/` otomatik yerleştirme, bölüm geçişleri ve dokunmatik kontrolleri sınar.
-
-Kaynaklarda değişiklik yaptıktan sonra `npm run build` çalıştır ve güncel `index.html` dosyasını kaynaklarla birlikte kaydet.
 
 Three.js lisansı [THREE-LICENSE.txt](THREE-LICENSE.txt) dosyasındadır.

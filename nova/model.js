@@ -121,7 +121,7 @@ export function nova(style=0){
  }
  // Cosmetic frames share the NOVA pivot, label clearance and floor plane.
  if(style){
-  const accent=[0,0x17ff9a,0xff602d,0xbc70ff,0xffca39][style]
+  const accent=[0,0x17ff9a,0xff602d,0xbc70ff,0xffca39,0x00f6ff,0xff4386][style]||0x00eaff
   light.color.set(accent);light.emissive.set(accent);light.emissiveIntensity=1.1
   gold.color.set(accent)
   if(style===1){
@@ -159,6 +159,30 @@ export function nova(style=0){
    for(const s of [-1,1])for(let i=0;i<3;i++){
     const x=s*(1.06+i*.21)
     box(i===1?gold:white,x,.8-i*.16,-.59,.22,.68,1.9-i*.23).rotation.x=.35
+   }
+  }else if(style===5){
+   // Nebula: dual energy rings + swept prism blades
+   ring(light,0,0,1.18,1.14,.065)
+   ring(edge,0,0,1.46,.96,.04)
+   for(const s of [-1,1]){
+    box(edge,s*1.32,.52,-.48,.2,.72,1.9,.09).rotation.z=s*.24
+    box(light,s*1.46,.82,-.34,.1,.16,1.56,.04).rotation.z=s*.24
+    const shard=add(new T.OctahedronGeometry(.42),light,s*1.12,.95,.4)
+    shard.scale.set(.5,1.2,1.1)
+   }
+  }else if(style===6){
+   // Eclipse: obsidian-gold corona spikes + twin eclipse rings
+   metal.color.set(0xffc94a)
+   ring(gold,0,0,1.22,1.24,.085)
+   ring(light,0,0,1.38,.98,.045)
+   for(let i=0;i<6;i++){
+    const a=i*Math.PI/3
+    const spike=add(new T.ConeGeometry(.24,.9,4),i%2?gold:light,Math.cos(a)*1.28,Math.sin(a)*1.28,1.22)
+    spike.rotation.z=a-Math.PI/2
+   }
+   for(const s of [-1,1]){
+    box(black,s*1.28,.55,-.6,.34,1.18,1.62,.12).rotation.x=.22
+    box(gold,s*1.38,.96,-.52,.14,.15,1.42,.04).rotation.x=.22
    }
   }
  }

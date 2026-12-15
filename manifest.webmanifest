@@ -1,0 +1,10 @@
+{
+  "name": "CubeSciFi3D • NOVA",
+  "short_name": "CubeSciFi3D",
+  "description": "40-level 3D sci-fi voxel puzzle with NOVA 01 laser turrets, boss fights, daily missions, and endless mode.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b11",
+  "theme_color": "#0a0f18"
+}

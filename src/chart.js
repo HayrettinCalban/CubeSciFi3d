@@ -2,7 +2,7 @@ import * as T from 'three'
 import {buildShape,isBoss,missions} from './shapes.js'
 
 // The navigation buttons follow the projected positions of the actual voxel models.
-export function chart(renderer,colors,ship,gallery,current,select){
+export function chart(renderer,colors,ship,gallery,current,select,i18n,stats){
  const $=id=>document.getElementById(id),surface=$('systems')
  const scene=new T.Scene(),world=new T.Group(),camera=new T.PerspectiveCamera(41,392/580,1,2000)
  const depth=290/Math.tan(41*Math.PI/360)
@@ -48,7 +48,7 @@ export function chart(renderer,colors,ship,gallery,current,select){
    const btn=document.createElement('button')
    btn.setAttribute('aria-label',(isBoss(n)?'Boss ':'Level ')+n+' '+missions[n])
    btn.classList.toggle('bossNode',isBoss(n))
-   btn.innerHTML='<b>'+n+'</b>'
+   btn.innerHTML='<b>'+n+'</b><em class="nodeStars"></em>'
    btn.onclick=()=>select(n)
    nodes.push({n,btn,pos,mesh,base:s.yaw})
   }
@@ -61,13 +61,22 @@ export function chart(renderer,colors,ship,gallery,current,select){
   sector=cache.get(offset);sector.group.visible=true
   surface.replaceChildren(...sector.nodes.map(o=>o.btn))
   const cleared=sector.nodes.filter(o=>gallery.has(o.n)).length
-  $('explored').textContent=(offset?'Neon Galaxy':'Solar System')+'  ·  '+cleared+'/20 cleared'
+  const sectorStars=sector.nodes.reduce((sum,o)=>sum+stats.starsFor(o.n),0)
+  $('explored').textContent=i18n.t('explored',{
+   sector:offset?i18n.t('neonGalaxy'):i18n.t('solarSystem'),
+   cleared,
+   stars:sectorStars
+  })
   $('solar').setAttribute('aria-pressed',!offset)
   $('neon').setAttribute('aria-pressed',!!offset)
   $('atlas').classList.toggle('purple',!!offset)
   for(const {n,btn} of sector.nodes){
+   const st=stats.starsFor(n)
    btn.classList.toggle('here',n===current())
    btn.classList.toggle('cleared',gallery.has(n))
+   btn.classList.toggle('starred',st>0)
+   const em=btn.querySelector('.nodeStars')
+   if(em)em.textContent=st?'★'.repeat(st):''
   }
   sector.paths.forEach((path,i)=>path.material.color.set(gallery.has(offset+i+1)?0x50ffbf:offset?0xbb75ff:0x459ff3))
   yaw=pitch=0;drag=null;selected=null
@@ -118,5 +127,5 @@ export function chart(renderer,colors,ship,gallery,current,select){
  surface.onpointerup=surface.onpointercancel=()=>{drag=null}
  $('solar').onclick=()=>open(0)
  $('neon').onclick=()=>open(20)
- return {open,draw,point}
+ return {open,draw,point,get offset(){return sector?.offset||0}}
 }

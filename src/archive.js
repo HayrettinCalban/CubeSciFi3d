@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {buildShape,missions,lastLevel} from './shapes.js'
+import {buildShape, missions, lastLevel} from './shapes.js'
 import thumbs from './thumbs.json'
 
-export function archive(renderer,camera,geometry,read,save){
+export function archive(renderer, camera, geometry, materials, read, save, i18n, stats, onPlayLevel){
  const $=id=>document.getElementById(id)
  const scene=new T.Scene(),panel=$('archive')
  const collected=new Set()
@@ -33,25 +33,69 @@ export function archive(renderer,camera,geometry,read,save){
     gl_FragColor=vec4(c*lines,fade*.95);
    }`,transparent:true
  })
- let mesh,size,t=0,drag=null
- function show(n){
-  if(mesh){scene.remove(mesh);mesh.dispose();mesh=null}
-  $('specimen').textContent=n?missions[n]:'Finish a level to unlock a model'
-  for(const el of $('grid').children)el.classList.toggle('chosen',+el.value===n)
-  if(!n)return
-  const s=buildShape(n)
-  mesh=new T.InstancedMesh(geometry,shader,s.blocks.length)
-  const matrix=new T.Matrix4()
-  s.blocks.forEach(({cell},i)=>mesh.setMatrixAt(i,matrix.makeTranslation(...cell.map((v,j)=>v-(s.max[j]+s.min[j])/2))))
-  mesh.rotation.set(s.pitch,s.yaw,s.roll,'ZXY')
-  size=s.unit/38.8
-  scene.add(mesh)
+ let holder=null,size=1,t=0,drag=null,currentModel=null,colorView=false
+
+ function disposeHolder(){
+  if(!holder)return
+  holder.traverse(o=>{if(o.isInstancedMesh)o.dispose()})
+  scene.remove(holder)
+  holder=null
  }
+
+ function show(n, forceHolo = false){
+  disposeHolder()
+  currentModel=n||null
+  const useColor = colorView && !forceHolo
+  $('specimen').textContent=n?missions[n]:i18n.t('unlockSpecimen')
+  for(const el of $('grid').children)el.classList.toggle('chosen',+el.value===n)
+  const actions=$('archiveActions')
+  if(actions)actions.hidden=!n
+  if(!n){
+   if($('archiveStats'))$('archiveStats').textContent=''
+   return
+  }
+  const s=buildShape(n)
+  const grp=new T.Group()
+  const matrix=new T.Matrix4()
+  if(useColor){
+   for(const color of new Set(s.blocks.map(b=>b.color))){
+    const same=s.blocks.filter(b=>b.color===color)
+    const m=new T.InstancedMesh(geometry,materials[color],same.length)
+    same.forEach(({cell},i)=>{
+     m.setMatrixAt(i,matrix.makeTranslation(...cell.map((v,j)=>v-(s.max[j]+s.min[j])/2)))
+     m.setColorAt(i,new T.Color(0,0,0))
+    })
+    grp.add(m)
+   }
+  } else {
+   const m=new T.InstancedMesh(geometry,shader,s.blocks.length)
+   s.blocks.forEach(({cell},i)=>m.setMatrixAt(i,matrix.makeTranslation(...cell.map((v,j)=>v-(s.max[j]+s.min[j])/2))))
+   grp.add(m)
+  }
+  grp.rotation.set(s.pitch,s.yaw,s.roll,'ZXY')
+  size=s.unit/38.8
+  holder=grp
+  scene.add(holder)
+
+  if($('archiveStats')){
+   const best=stats.bestFormatted(n)
+   const st=stats.starsFor(n)
+   const parts=[i18n.t('archiveCubes',{cubes:s.blocks.length})]
+   if(best)parts.push(best)
+   if(st)parts.push('★'.repeat(st))
+   $('archiveStats').textContent=parts.join('  ·  ')
+  }
+  if($('toggleHolo')){
+   $('toggleHolo').textContent=colorView?i18n.t('viewHolo'):i18n.t('viewColor')
+  }
+ }
+
  function counter(){
   $('total').textContent=collected.size+'/'+lastLevel
   $('archiveCount').textContent=collected.size+' / '+lastLevel
  }
  counter()
+
  function open(){
   panel.hidden=false
   $('grid').replaceChildren()
@@ -70,38 +114,68 @@ export function archive(renderer,camera,geometry,read,save){
   $('grid').scrollTop=($('grid').querySelector('.chosen')?.offsetTop||0)-72
   $('return').focus()
  }
+
  function close(){
   panel.hidden=true;drag=null
   $('library').focus()
  }
+
+ if($('toggleHolo')){
+  $('toggleHolo').onclick=()=>{
+   colorView=!colorView
+   if(currentModel)show(currentModel)
+  }
+ }
+ if($('archivePlay')){
+  $('archivePlay').onclick=()=>{
+   if(!currentModel)return
+   const target=currentModel
+   close()
+   onPlayLevel?.(target)
+  }
+ }
+
  const stage=$('inspect')
  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
  stage.onpointermove=e=>{
-  if(!drag||!mesh)return
+  if(!drag||!holder)return
   const f=3.6/stage.clientWidth
-  mesh.rotateOnWorldAxis(new T.Vector3(0,1,0),(e.clientX-drag[0])*f)
-  mesh.rotateOnWorldAxis(new T.Vector3(1,0,0),(e.clientY-drag[1])*f)
+  holder.rotateOnWorldAxis(new T.Vector3(0,1,0),(e.clientX-drag[0])*f)
+  holder.rotateOnWorldAxis(new T.Vector3(1,0,0),(e.clientY-drag[1])*f)
   drag=[e.clientX,e.clientY]
  }
  stage.onlostpointercapture=()=>drag=null
  $('return').onclick=close
+
  function collect(n){
   const fresh=!collected.has(n)
   collected.add(n);save('models',JSON.stringify([...collected]))
-  counter();show(n)
-  $('scan').textContent=(fresh?'ARCHIVED  /  ':'SCANNED  /  ')+missions[n]
+  counter();show(n, true)
+  $('scan').textContent=i18n.t(fresh?'archivedScan':'scannedScan',{name:missions[n]})
+  return fresh
  }
+
  function draw(dt,progress=null){
   const preview=progress!==null
   t+=dt;shader.uniforms.time.value=t
-  if(mesh){
-   if(!drag)mesh.rotateOnWorldAxis(new T.Vector3(0,1,0),dt*(preview?1.65:.49))
+  if(holder){
+   if(!drag)holder.rotateOnWorldAxis(new T.Vector3(0,1,0),dt*(preview?1.65:.49))
    const anim=preview?Math.min(1,progress*6,(1-progress)*6):1
    shader.uniforms.fade.value=anim
-   mesh.scale.setScalar(size*(preview?.71:.83)*(.65+.35*anim))
-   mesh.position.y=preview?-.6:.3
+   holder.scale.setScalar(size*(preview?.71:.72)*(.65+.35*anim))
+   holder.position.y=preview?-.6:1.05
   }
   renderer.render(scene,camera)
  }
- return {open,close,collect,draw,has:n=>collected.has(n),get active(){return !panel.hidden}}
+
+ return {
+  open,
+  close,
+  collect,
+  draw,
+  has:n=>collected.has(n),
+  count:()=>collected.size,
+  refreshLang(){if(!panel.hidden)show(currentModel)},
+  get active(){return !panel.hidden}
+ }
 }
