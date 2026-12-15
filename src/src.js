@@ -1,3 +1,4 @@
+import {smallCube} from './smallCube.js'
 import {bossFight} from './boss.js'
 import {hangar, LASERS} from './hangar.js'
 import {medals} from './medals.js'
@@ -10,6 +11,7 @@ import thumbs from './thumbs.json'
 import {buildShape, batches, missions, lastLevel} from './shapes.js'
 import {createDock} from './dock.js'
 import * as T from "three"
+import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
 
 const $=id=>document.getElementById(id), main=document.querySelector('main')
@@ -70,8 +72,10 @@ const dock=createDock($('dock'), colors, i18n, isColorblind)
 const V=T.Vector3, Q=T.Quaternion
 const group=new T.Group()
 scene.add(group)
-const geometry=new RoundedBoxGeometry(.998,.998,.998,1,.105)
+// The shader derives its coordinates from position. Share identical bevel vertices.
+const geometry=mergeVertices(new RoundedBoxGeometry(.998,.998,.998,1,.105).deleteAttribute('uv'))
 
+const bevel=smallCube()
 const materials=[...colors,bananaYellow].map(([hi,mid,lo], idx)=>new T.ShaderMaterial({
  uniforms:{
   hi:{value:new T.Color(hi).convertLinearToSRGB()},
@@ -349,7 +353,10 @@ function init(modeSpec = null){
  blocks = shape.blocks
  initialCount=blocks.length;elapsed=0;lastSecond=-1;usedBooster=false;levelNoBoost=true
  updateClearance();updateTimer()
- occupied=new Map(blocks.map(b=>[key(b.cell),b]))
+ occupied=new Map(blocks.map((b,i)=>{
+  b.slot=i
+  return [key(b.cell),b]
+ }))
  for(const b of blocks){
   const id=key(b.cell)
   b.faces=offsets.reduce((mask,offset,i)=>occupied.has(id+offset)?mask:mask|(1<<i),0)
@@ -410,7 +417,7 @@ function init(modeSpec = null){
   const same=blocks.filter(b=>b.color===color)
   byColor.set(color,same)
   const material=materials[color]
-  const mesh=new T.InstancedMesh(geometry,material,same.length)
+  const mesh=new T.InstancedMesh(shape.unit<=14.5?bevel:geometry,material,same.length)
   same.forEach((b,index)=>{
    b.pos=new V(...b.cell.map((v,i)=>v-(shape.min[i]+shape.max[i])/2))
    b.mesh=mesh;b.index=index;b.same=same
@@ -775,10 +782,11 @@ function vacuumAt(e){
  setSuction(false);vacuumUses--;usedBooster=true;levelNoBoost=false;started=true
  const debris=[]
  for(const b of blocks.slice())if(b.color===color){
-  const point=project(b)
+  const point=project(b,new V())
   if(debris.length<340)debris.push({...point,color,start:clock+Math.random()*.38})
   burst(b,point,true)
  }
+ updateClearance()
  suctionFX=debris
  shots=shots.filter(o=>o.b.color!==color)
  for(const q of queues)for(const p of q.slice())if(p.color===color){
@@ -1078,11 +1086,14 @@ window.onkeydown=e=>{
  if(k==='x' && !$('extra').hidden && !$('extra').disabled) $('extra').click()
 }
 
-function project(b){
- const p=b.pos.clone().multiplyScalar(group.scale.x).applyQuaternion(group.quaternion).add(group.position).project(camera)
- return {x:196+196*p.x,y:290-290*p.y,z:p.z}
+const screenPoint=new V(), replacement=new T.Matrix4()
+function project(b,p=screenPoint){
+ p.copy(b.pos).multiplyScalar(group.scale.x).applyQuaternion(group.quaternion).add(group.position).project(camera)
+ return p.set(196+196*p.x,290-290*p.y,p.z)
 }
 
+// Multiple active units of the same color share projection work within one frame.
+let targetingFrame=0
 function target(p){
  const eye=new V(-group.position.x,-group.position.y,camera.position.z).divideScalar(group.scale.x).applyQuaternion(group.quaternion.clone().invert()).toArray()
 
@@ -1091,7 +1102,11 @@ function target(p){
  if(!list) return null
  for(const b of list){
   if(!b.faces||b.busy)continue
-  const s=project(b),rank=Math.hypot(s.x-p.x,s.y-(p===upper?490:540))+s.z*13000
+  if(b.projectedAt!==targetingFrame){
+   project(b,b.screen??=new V())
+   b.projectedAt=targetingFrame
+  }
+  const s=b.screen,rank=Math.hypot(s.x-p.x,s.y-(p===upper?490:540))+s.z*13000
   if(rank>=score)continue
   const dir=[eye[0]-b.pos.x,eye[1]-b.pos.y,eye[2]-b.pos.z]
   for(let a=0;a<3;a++){
@@ -1143,12 +1158,13 @@ function burst(b,s,silent=false){
  const last=b.same.pop()
  if(last!==b){
   last.index=b.index;b.same[b.index]=last
-  b.mesh.setMatrixAt(b.index,new T.Matrix4().makeTranslation(last.pos))
+  b.mesh.setMatrixAt(b.index,replacement.makeTranslation(last.pos))
+  b.mesh.instanceMatrix.addUpdateRange(b.index*16,16)
   b.mesh.instanceMatrix.needsUpdate=true
  }
  b.mesh.count--
- blocks.splice(blocks.indexOf(b),1)
- updateClearance()
+ const tail=blocks.pop()
+ if(tail!==b){blocks[b.slot]=tail;tail.slot=b.slot}
 
  if(!blocks.length){
   const seconds=Math.max(1,Math.floor(elapsed))
@@ -1174,12 +1190,14 @@ function burst(b,s,silent=false){
   } else {
    awards.checkUnlocks(true)
   }
-  finish=clock+1.65;finalHit=s;drag=null
+  finish=clock+1.65;finalHit=s.clone();drag=null
   addShake(7.5)
   $('hint').hidden=true
  }
  if(silent&&!finish)return
- for(let j=0;j<(finish?54:level===1?12:6);j++){
+ // Reserve space for the final burst even during simultaneous impacts.
+ const count=finish?54:Math.min(level===1?10:4,particleLimit-chips.length)
+ for(let j=0;j<count;j++){
   const a=Math.random()*6.28,v=40+Math.random()*208
   chips.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-96,r:(3+Math.random()*7)*Math.sqrt(group.scale.x),c:b.color,life:.35+Math.random()*.33,a})
  }
@@ -1187,15 +1205,35 @@ function burst(b,s,silent=false){
  still=0
 }
 
+// Rasterize each palette ramp once. Nova uses quantized hues to bound the cache.
+const halos=new Map(), trails=new Map()
+function ramp(color,radial){
+ const cache=radial?halos:trails
+ let tile=cache.get(color)
+ if(tile)return tile
+ tile=document.createElement('canvas')
+ tile.width=128;tile.height=radial?128:8
+ const brush=tile.getContext('2d')
+ const g=radial?brush.createRadialGradient(64,64,0,64,64,64):brush.createLinearGradient(0,0,128,0)
+ if(radial){
+  g.addColorStop(0,'white');g.addColorStop(.18,color);g.addColorStop(1,color+'00')
+ }else{
+  g.addColorStop(0,color);g.addColorStop(1,'transparent')
+ }
+ brush.fillStyle=g;brush.fillRect(0,0,tile.width,tile.height)
+ cache.set(color,tile)
+ return tile
+}
 function glow(x,y,r,color){
- const g=ctx.createRadialGradient(x,y,0,x,y,r)
- g.addColorStop(0,'white');g.addColorStop(.18,color);g.addColorStop(1,color+'00')
- ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)
+ ctx.drawImage(ramp(color,true),x-r,y-r,2*r,2*r)
 }
 function trail(x,y,u,v,width,col){
- const g=ctx.createLinearGradient(x,y,u,v)
- g.addColorStop(0,col);g.addColorStop(1,'transparent')
- ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=g;ctx.lineWidth=width;ctx.stroke()
+ const dx=u-x,dy=v-y,len=Math.sqrt(dx*dx+dy*dy)
+ if(len<.01)return
+ ctx.save()
+ ctx.transform(dx/len,dy/len,-dy/len,dx/len,x,y)
+ ctx.drawImage(ramp(col,false),0,-width*.5,len,width)
+ ctx.restore()
 }
 
 // Target radar: points toward hidden matching cubes when player stalls or few cubes remain
@@ -1271,7 +1309,7 @@ function drawLaserBeam(o, s, t){
   glow(x,y,12,o.color)
  } else if(beam === 4){
   // Nova: prismatic gold-white flare + energy rings
-  const hue = (clock * 260) % 360
+  const hue = Math.floor((clock * 260) % 360 / 6)*6
   trail(x,y,bx,by,10,`hsla(${hue},100%,72%,.65)`)
   trail(x,y,bx,by,3.2,'#ffffff')
   glow(x,y,16,'#ffe985')
@@ -1314,6 +1352,7 @@ function effects(dt){
   ctx.restore()
   return true
  })
+ const before=blocks.length
  shots=shots.filter(o=>{
   const s=project(o.b),t=(clock-o.start)/o.duration
   if(t<0)return true
@@ -1321,6 +1360,7 @@ function effects(dt){
   drawLaserBeam(o, s, t)
   return true
  })
+ if(blocks.length!==before)updateClearance()
  if(finalHit){
   const age=1.65-(finish-clock)
   if(age<.55){
@@ -1332,26 +1372,42 @@ function effects(dt){
    ctx.arc(finalHit.x,finalHit.y,9+age*202,0,Math.PI*2);ctx.stroke();ctx.restore()
   }
  }
- chips=chips.filter(c=>{
+ let live=0
+ for(const c of chips){
   c.life-=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=690*dt;c.a+=dt*8
   const r=c.r*Math.min(1,c.life*3)
-  if(r<=0)return false
-  trail(c.x,c.y,c.x-c.vx*.09,c.y-c.vy*.09,r*.73,'#fff4')
+  if(r<=0)continue
+  chips[live++]=c
+  if(c.x < -32 || c.x > 424 || c.y > 882 || c.y < -32)continue
+  if(live<=64)trail(c.x,c.y,c.x-c.vx*.09,c.y-c.vy*.09,r*.73,'#fff4')
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a)
   ctx.fillStyle=colors[c.c][2];ctx.fillRect(-r*.5,-r*.5,r,r)
   ctx.fillStyle=colors[c.c][0];ctx.fillRect(-r*.5,-r*.5,r*.82,r*.78)
   ctx.restore()
-  return true
- })
+ }
+ chips.length=live
 }
 
+// Only scale decorative work after sustained slow frames. Ignore pauses and loading.
+let particleLimit=128, samples=0, frameTime=0
+function sampleFrame(dt){
+ if(dt<=0||dt>=.1)return
+ frameTime+=dt
+ if(++samples<45)return
+ const ms=frameTime*1000/samples
+ if(ms>22)particleLimit=Math.max(48,particleLimit-40)
+ else if(ms<18)particleLimit=Math.min(128,particleLimit+20)
+ samples=frameTime=0
+}
 let last=performance.now()
 function loop(now){
  requestAnimationFrame(loop)
- const dt=Math.min(.065,(now-last)/1000);last=now
+ const interval=(now-last)/1000,dt=Math.min(.065,interval);last=now
  if(gallery.active){gallery.draw(dt);return}
  if(nav.active()){nav.draw(dt);return}
  if(!$('blocked').hidden||sucking||choosingLift||!$('settings').hidden||magnetic||shuffling||($('victory')&&!$('victory').hidden))return
+ targetingFrame++
+ sampleFrame(interval)
  clock+=dt
  awards.tick(clock)
  autoSeat()
@@ -1414,8 +1470,9 @@ function loop(now){
     $('blocked').hidden=false;drag=null;audio.tone(320,80,.31)
    }
   }
-  $('hint').hidden=still<2.2||!docks.some(Boolean)||!!upper
-  if(!$('hint').hidden)$('hint').textContent=i18n.t('dragPrompt')
+  const hideHint=still<2.2||!docks.some(Boolean)||!!upper
+  if($('hint').hidden!==hideHint)$('hint').hidden=hideHint
+  if(!hideHint&&$('hint').textContent!==i18n.t('dragPrompt'))$('hint').textContent=i18n.t('dragPrompt')
  }
  dock.draw(dt,clock)
  effects(dt)

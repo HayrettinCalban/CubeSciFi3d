@@ -1,6 +1,6 @@
 import * as T from "three"
 import {nova} from '../nova/model.js'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // Orthographic view onto the active slots. Feet and body pivot together about the vertical axis.
 export function createDock(element, colors, i18n, isColorblind){
@@ -17,11 +17,12 @@ export function createDock(element, colors, i18n, isColorblind){
  sun.position.set(-3,6,5);scene.add(sun)
  const rim=new T.DirectionalLight(0x98deff,2.1)
  rim.position.set(2,3,-4);scene.add(rim)
- const catalogs=new Map()
+ const catalogs=new Map(), previews=new Map()
  let equipped=0
- function models(style){
-  if(catalogs.has(style))return catalogs.get(style)
-  const template=nova(style)
+ function models(style,compact=true){
+  const cache=compact?catalogs:previews
+  if(cache.has(style))return cache.get(style)
+  const template=nova(style,compact)
   template.head.remove(template.label)
   template.root.updateMatrixWorld()
   const grouped=new Map(), optics=template.head.getObjectByName("Optics")
@@ -35,7 +36,9 @@ export function createDock(element, colors, i18n, isColorblind){
   })
   const parts=[...grouped.values()].map(({m,gs,lens})=>{
    if(!m.emissiveIntensity||m.emissiveIntensity===1)m.metalness*=.45
-   return [m,mergeGeometries(gs),lens]
+   const geometry=mergeGeometries(gs)
+   geometry.deleteAttribute('uv')
+   return [m,compact?mergeVertices(geometry):geometry,lens]
   })
   const variants=colors.map(([hi,mid])=>{
    const body=new T.Group()
@@ -49,7 +52,7 @@ export function createDock(element, colors, i18n, isColorblind){
    body.rotation.y=Math.PI
    return body
   })
-  catalogs.set(style,variants)
+  cache.set(style,variants)
   return variants
  }
  function studio(){
@@ -57,6 +60,7 @@ export function createDock(element, colors, i18n, isColorblind){
   for(const light of scene.children)if(light.isLight)stage.add(light.clone())
   return stage
  }
+ let dirty=false
  const tileScene=studio()
  function equip(style){
   equipped=style
@@ -73,6 +77,7 @@ export function createDock(element, colors, i18n, isColorblind){
   const key=style*colors.length+color
   if(sprites.has(key))return sprites.get(key)
   const model=models(style)[color]
+  dirty=true
   tileScene.add(model);renderer.render(tileScene,camera);tileScene.remove(model)
   const tile=document.createElement('canvas')
   tile.width=116;tile.height=148
@@ -91,6 +96,8 @@ export function createDock(element, colors, i18n, isColorblind){
   canvas.width=176;canvas.height=144
   const ctx=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas)
   texture.colorSpace=T.SRGBColorSpace
+  texture.generateMipmaps=false
+  texture.minFilter=T.LinearFilter
   const material=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false})
   const label=new T.Mesh(labelShape,material)
   label.rotation.x=-Math.PI/2;label.position.set(0,40,4.5)
@@ -128,6 +135,7 @@ export function createDock(element, colors, i18n, isColorblind){
   for(const p of list)p.number()
  }
  function draw(dt,clock){
+  if(!list.size&&!dirty)return
   for(const p of list){
    let size=1
    if(p.liftStart!=null){
@@ -158,7 +166,8 @@ export function createDock(element, colors, i18n, isColorblind){
    }
   }
   renderer.render(scene,camera)
+  dirty=list.size>0
  }
  function clear(){for(const p of list)remove(p)}
- return {add,draw,clear,sprite,studio,equip,refreshNumbers,preview:(style,color)=>models(style)[color].clone()}
+ return {add,draw,clear,sprite,studio,equip,refreshNumbers,preview:(style,color)=>models(style,false)[color].clone()}
 }

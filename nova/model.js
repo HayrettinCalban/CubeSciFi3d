@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
-export function nova(style=0){
+export function nova(style=0,compact=false){
  const root=new T.Group()
  root.name='NOVA • 01'
  const skin=(name,color,metalness=.3,roughness=.29)=>new T.MeshStandardMaterial({name,color,metalness,roughness})
@@ -21,16 +21,16 @@ export function nova(style=0){
   const a=new T.Mesh(geometry,m);a.position.set(x,y,z);group.add(a);a.castShadow=a.receiveShadow=true;return a
  }
  function box(m,x,y,z,w,h,d,b=.07){
-  return add(new RoundedBoxGeometry(w,h,d,2,Math.min(b,w*.48,h*.48,d*.48)),m,x,y,z)
+  return add(new RoundedBoxGeometry(w,h,d,compact?1:2,Math.min(b,w*.48,h*.48,d*.48)),m,x,y,z)
  }
  function disc(m,x,y,z,r,h,axis='y',n=48,r2=r){
-  const a=add(new T.CylinderGeometry(r,r2,h,n),m,x,y,z)
+  const a=add(new T.CylinderGeometry(r,r2,h,compact?Math.min(n,16):n),m,x,y,z)
   if(axis==='z')a.rotation.x=Math.PI/2
   if(axis==='x')a.rotation.z=-Math.PI/2
   return a
  }
  function ring(m,x,y,z,r,t){
-  return add(new T.TorusGeometry(r,t,10,64),m,x,y,z)
+  return add(new T.TorusGeometry(r,t,compact?5:10,compact?20:64),m,x,y,z)
  }
  const chassis=sub('Dock')
  group=chassis
@@ -111,9 +111,9 @@ export function nova(style=0){
  disc(black,0,0,1.724,.565,.03,'z')
  ring(light,0,0,1.753,.476,.045)
  ring(metal,0,0,1.754,.371,.041)
- const glass=add(new T.SphereGeometry(.325,40,24),light,0,0,1.75)
+ const glass=add(new T.SphereGeometry(.325,compact?12:40,compact?8:24),light,0,0,1.75)
  glass.scale.z=.43
- add(new T.SphereGeometry(.212,40,20),core,0,0,1.808).scale.z=.5
+ add(new T.SphereGeometry(.212,compact?12:40,compact?8:20),core,0,0,1.808).scale.z=.5
  for(let i=0;i<6;i++){
   const a=i*Math.PI/3
   disc(white,.673*Math.cos(a),.673*Math.sin(a),1.687,.042,.025,'z',6)
