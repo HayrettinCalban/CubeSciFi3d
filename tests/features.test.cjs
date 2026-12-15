@@ -7,20 +7,15 @@ const url = require('node:url')
  // 1. Pure Node check on procedural Daily & Endless balance (ESM dynamic import)
  const modes = await import(url.pathToFileURL(path.join(__dirname, '../src/modes.js')).href)
  const shapes = await import(url.pathToFileURL(path.join(__dirname, '../src/shapes.js')).href)
- const anomalies = await import(url.pathToFileURL(path.join(__dirname, '../src/anomalies.js')).href)
 
  for(let d = 1; d <= 15; d++){
   const cfg = modes.dailyConfig('2026-12-' + String(d).padStart(2, '0'))
   const s = modes.buildProceduralShape(cfg.seed, 2)
+  assert.ok(['no_boost','four_slots','hyper_spin'].includes(cfg.modifier))
   assert.ok(s.blocks.length > 40, 'Daily shape too small')
-  const cells = new Set(s.blocks.map(b => b.cell.join()))
-  for(const b of s.blocks){
-   b.faces = b.cell.some((v, i) => [-1, 1].some(dir => { const c = b.cell.slice(); c[i] = v + dir; return !cells.has(c.join()) }))
-  }
-  modes.decorateProcedural(cfg.seed, s.blocks, cfg.modifier, 2)
-  const units = anomalies.loadout(25, s.blocks, shapes.batches(25, s.blocks)).flat()
+  const units = shapes.batches(25, s.blocks).flat()
   for(const color of new Set(s.blocks.map(b => b.color))){
-   const need = s.blocks.reduce((n, b) => n + (b.color === color ? (b.kind === anomalies.ARMOR ? 2 : 1) : 0), 0)
+   const need = s.blocks.reduce((n, b) => n + (b.color === color ? 1 : 0), 0)
    const supply = units.reduce((n, [c, count]) => n + (c === color ? count : 0), 0)
    assert.equal(supply, need, 'Daily ammo mismatch ' + cfg.date)
   }
@@ -28,14 +23,9 @@ const url = require('node:url')
  for(let wave = 1; wave <= 10; wave++){
   const s = modes.buildProceduralShape(wave * 7919 + 1337, Math.min(4, 1 + Math.floor((wave - 1) / 2)))
   assert.ok(s.blocks.length > 40, 'Endless wave shape too small')
-  const cells = new Set(s.blocks.map(b => b.cell.join()))
-  for(const b of s.blocks){
-   b.faces = b.cell.some((v, i) => [-1, 1].some(dir => { const c = b.cell.slice(); c[i] = v + dir; return !cells.has(c.join()) }))
-  }
-  modes.decorateProcedural(wave * 7919 + 1337, s.blocks, null, wave)
-  const units = anomalies.loadout(Math.min(40, 10 + wave * 3), s.blocks, shapes.batches(Math.min(40, 10 + wave * 3), s.blocks)).flat()
+  const units = shapes.batches(Math.min(40, 10 + wave * 3), s.blocks).flat()
   for(const color of new Set(s.blocks.map(b => b.color))){
-   const need = s.blocks.reduce((n, b) => n + (b.color === color ? (b.kind === anomalies.ARMOR ? 2 : 1) : 0), 0)
+   const need = s.blocks.reduce((n, b) => n + (b.color === color ? 1 : 0), 0)
    const supply = units.reduce((n, [c, count]) => n + (c === color ? count : 0), 0)
    assert.equal(supply, need, 'Endless ammo mismatch wave ' + wave)
   }

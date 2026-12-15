@@ -1,8 +1,7 @@
-import {ICE, ARMOR, BLAST, PORTAL} from './anomalies.js'
 
 const DAILY_PREFIX = ['Chrono','Astra','Vortex','Solstice','Cryo','Pulse','Nova','Helios','Zenith','Quasar','Aether','Nebula']
 const DAILY_SUFFIX = ['Relay','Citadel','Spindle','Halo','Prism','Beacon','Reactor','Vessel','Crown','Core','Anchor','Gate']
-const MODIFIERS = ['no_boost','four_slots','cryo_storm','armored_core','hyper_spin']
+const MODIFIERS = ['no_boost','four_slots','hyper_spin']
 const PALETTES = [
  [0, 3, 12, 1, 4],
  [2, 4, 9, 8, 10],
@@ -164,31 +163,6 @@ export function buildProceduralShape(seed, depth = 2){
   roll: (rand() - .5) * .4,
   unit: Math.min(23, 181 / radius)
  }
-}
-
-export function decorateProcedural(seed, blocks, modifier = null, difficulty = 1){
- const types = modifier === 'cryo_storm'
-  ? [ICE, ICE, BLAST, PORTAL]
-  : modifier === 'armored_core'
-  ? [ARMOR, ARMOR, BLAST, PORTAL]
-  : [ICE, ARMOR, BLAST, PORTAL]
- let s = (seed * 997) >>> 0
- const pool = blocks.filter(b => b.faces)
- for(let i = pool.length - 1; i > 0; i--){
-  s = (Math.imul(s, 1664525) + 1013904223) >>> 0
-  const j = s % (i + 1)
-  ;[pool[i], pool[j]] = [pool[j], pool[i]]
- }
- const ratio = Math.min(.30, .10 + difficulty * .018 + (modifier === 'cryo_storm' || modifier === 'armored_core' ? .06 : 0))
- const partners = new Map()
- pool.slice(0, Math.ceil(pool.length * ratio)).forEach((b, i) => {
-  b.kind = types[i % types.length]
-  if(b.kind !== PORTAL) return
-  const other = partners.get(b.color)
-  if(!other) partners.set(b.color, b)
-  else { b.twin = other; other.twin = b; partners.delete(b.color) }
- })
- for(const b of partners.values()) b.kind = 0
 }
 
 export const BOSS_RUSH_LEVELS = [10, 20, 30, 40]

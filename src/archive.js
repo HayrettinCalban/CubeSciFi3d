@@ -63,7 +63,6 @@ export function archive(renderer, camera, geometry, materials, read, save, i18n,
     const m=new T.InstancedMesh(geometry,materials[color],same.length)
     same.forEach(({cell},i)=>{
      m.setMatrixAt(i,matrix.makeTranslation(...cell.map((v,j)=>v-(s.max[j]+s.min[j])/2)))
-     m.setColorAt(i,new T.Color(0,0,0))
     })
     grp.add(m)
    }

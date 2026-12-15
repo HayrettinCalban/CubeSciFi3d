@@ -101,12 +101,6 @@ export function createDock(element, colors, i18n, isColorblind){
    ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round'
    ctx.lineWidth=16;ctx.strokeStyle='#170e10';ctx.fillStyle=p.emp?'#75eaff':'#fff9eb'
    ctx.strokeText(p.n,88,78,148);ctx.fillText(p.n,88,76,148)
-   if(p.mode){
-    ctx.fillStyle=p.mode==='arc'?'#0068a5':'#a02bd4'
-    ctx.beginPath();ctx.arc(147,27,24,0,Math.PI*2);ctx.fill()
-    ctx.fillStyle='white';ctx.font='bold 40px Arial'
-    ctx.fillText(p.mode==='arc'?'ϟ':'◆',147,28)
-   }
    if(isColorblind?.()){
     ctx.fillStyle='#08162be0'
     ctx.beginPath();ctx.arc(30,27,22,0,Math.PI*2);ctx.fill()

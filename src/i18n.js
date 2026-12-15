@@ -96,8 +96,6 @@ const STRINGS = {
   endlessBest: 'Best Wave {n}',
   mod_no_boost: 'No Boosters',
   mod_four_slots: '4 Slots',
-  mod_cryo_storm: 'Cryo Storm',
-  mod_armored_core: 'Armored',
   mod_hyper_spin: 'Fast Spin',
   waveLabel: 'WAVE {n}',
   bossRushHud: 'BOSS RUSH {n}/4',
@@ -120,14 +118,6 @@ const STRINGS = {
   ctrlBoostKey: 'Q  E  F  G  X',
   ctrlOver: 'Overdrive',
   ctrlOverKey: '×25 Combo',
-  tips: {
-   3: 'Ice thaws faster when a neighbor breaks',
-   4: 'Armor plates take two hits',
-   5: 'Blast clears nearby matching cubes',
-   7: 'Prism relays other active colors',
-   9: 'Arc jumps to two matching cubes',
-   10: 'Portal twins transmit hits'
-  },
   badgeTitles: [
    ['First Contact','Collect 1 hologram'],
    ['Pulse Drive','Reach ×25 combo'],
@@ -239,8 +229,6 @@ const STRINGS = {
   endlessBest: 'En iyi Dalga {n}',
   mod_no_boost: 'Güçlendirmesiz',
   mod_four_slots: '4 Yuva',
-  mod_cryo_storm: 'Buz Fırtınası',
-  mod_armored_core: 'Zırhlı',
   mod_hyper_spin: 'Hızlı Dönüş',
   waveLabel: 'DALGA {n}',
   bossRushHud: 'BOSS MARATONU {n}/4',
@@ -263,14 +251,6 @@ const STRINGS = {
   ctrlBoostKey: 'Q  E  F  G  X',
   ctrlOver: 'Aşırı Yük',
   ctrlOverKey: '×25 Kombo',
-  tips: {
-   3: 'Komşu kırılınca buz hemen çözülür',
-   4: 'Zırhlı küpler iki vuruş ister',
-   5: 'Patlama yakındaki eşleri temizler',
-   7: 'Prizma diğer aktif renkleri de ateşler',
-   9: 'Elektrik iki eşleşen küpe daha sıçrar',
-   10: 'Portal halkaları isabeti eşine iletir'
-  },
   badgeTitles: [
    ['İlk Temas','1 hologram topla'],
    ['Nabız Sürüşü','×25 komboya ulaş'],
@@ -320,7 +300,6 @@ export function createI18n(read, save){
   onChange: fn => listeners.add(fn),
   colorName: i => (STRINGS[lang].colors[i] || STRINGS.en.colors[i] || ''),
   symbol: i => SYMBOLS[i % SYMBOLS.length],
-  tip: level => STRINGS[lang].tips[level] || '',
   badgeInfo: i => STRINGS[lang].badgeTitles[i] || STRINGS.en.badgeTitles[i]
  }
 }

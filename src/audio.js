@@ -1,4 +1,3 @@
-import {ICE, ARMOR, BLAST, PORTAL} from './anomalies.js'
 
 const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 const SOLAR_ARP = [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66]
@@ -85,7 +84,7 @@ export function createAudio(isMusicOn, isSoundOn){
   }
  }
 
- function fracture(color, last, kind = 0, combo = 0){
+ function fracture(color, last, combo = 0){
   if(!ac || !isSoundOn() || (!last && ac.currentTime < crackAt)) return
   crackAt = ac.currentTime + .038
   const pitchBoost = 1 + Math.min(combo, 40) * .006
@@ -97,38 +96,10 @@ export function createAudio(isMusicOn, isSoundOn){
    tone(783.99, 1567.98, .5, .03, false, 'sine')
    return
   }
-  if(kind === ICE){
-   burstNoise(4200, .055, .1)
-   tone(1760 * pitchBoost, 2640 * pitchBoost, .09, .026, false, 'sine')
-   tone(2349 * pitchBoost, 1980, .08, .016, false, 'triangle')
-   return
-  }
-  if(kind === BLAST){
-   burstNoise(620, .14, .22)
-   tone(160, 42, .18, .09, false, 'sawtooth', 520)
-   return
-  }
-  if(kind === PORTAL){
-   tone(520 * pitchBoost, 1080 * pitchBoost, .12, .028, false, 'sine')
-   tone(880 * pitchBoost, 440, .12, .02, false, 'triangle')
-   return
-  }
   burstNoise(2200 + Math.random() * 1400, .055, .12)
   const f = [659, 784, 988, 1175, 1318][color % 5] * (.96 + .08 * Math.random()) * pitchBoost
   tone(226, 89, .072, .036, false, 'sine')
   tone(f, f * .84, .095, .022, false, 'sine')
- }
-
- function armorHit(){
-  if(!ac || !isSoundOn()) return
-  burstNoise(3400, .05, .12)
-  tone(1180, 510, .09, .03, false, 'square', 2200)
-  tone(740, 320, .08, .022, false, 'triangle')
- }
-
- function arcZap(){
-  if(!ac || !isSoundOn()) return
-  tone(1650, 420, .07, .016, false, 'sawtooth', 3200)
  }
 
  function empLock(){
@@ -190,8 +161,6 @@ export function createAudio(isMusicOn, isSoundOn){
   tone,
   laser,
   fracture,
-  armorHit,
-  arcZap,
   empLock,
   unlockChime,
   victoryFanfare,

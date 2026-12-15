@@ -15,7 +15,7 @@ Depoyu indirip kök dizindeki `index.html` dosyasını WebGL 2 destekleyen bir t
 ### Yıldızlar, Kombo ve Overdrive
 - Her bölümde süre, kombo ve güçlendirme kullanımına göre **1–3 Yıldız** kazanılır; güçlendirme kullanmadan bitirilen bölümler **Saf Yetenek** rozetine sayılır.
 - Kombo sayacı 5. isabette görünür (1,2 sn içinde zincirlenir).
-- **×25 Kombo (Overdrive):** Atış hızı +%25 artar, buzlar 2 kat hızlı çözülür, boss kalkanı %35 daha hızlı kırılır ve dinamik müzikte ekstra armoni katmanı açılır.
+- **×25 Kombo (Overdrive):** Atış hızı +%25 artar, boss kalkanı %35 daha hızlı kırılır ve dinamik müzikte ekstra armoni katmanı açılır.
 - **×60 Kombo (Hyperdrive):** Atış hızı +%40 artar.
 
 ## Galaksi Haritası ve Boss Savaşları
@@ -25,14 +25,14 @@ Galaxy Map içinde **Solar System (1–20)** ve **Neon Galaxy (21–40)** arası
 | Bölüm | Boss | Evre | İmza Yetenek |
 | --- | --- | ---: | --- |
 | 10 | Rift Gate | 2 | **Kutup Tersleme:** Dönüş yönünü aniden tersine çevirir. |
-| 20 | Hypernova | 3 | **Buz Patlaması:** Eksen yalpalaması başlatır ve açık küpleri dondurur. |
+| 20 | Hypernova | 3 | Eksen yalpalaması başlatır. |
 | 30 | Volt Queen | 4 | **EMP Darbesi:** Aktif bir yuvayı kalkan kırılana kadar kilitler. |
-| 40 | Eclipse Eye | 5 | **Güneş Tutulması:** Tutulma aurası, yön tersleme ve yoğun buz patlaması. |
+| 40 | Eclipse Eye | 5 | **Güneş Tutulması:** Tutulma aurası ve yön tersleme. |
 
 ## Özel Modlar
 
 Ana menüdeki **Modes / Modlar** ekranından üç ek moda ulaşabilirsin:
-- **Günlük Yörünge (Daily Orbit):** Her gün tarihe göre üretilen benzersiz 3B model ve özel kural (*Güçlendirmesiz*, *Sadece 4 Yuva*, *Buz Fırtınası*, *Zırhlı Çekirdek*, *Hızlı Dönüş*) + günlük seri takibi.
+- **Günlük Yörünge (Daily Orbit):** Her gün tarihe göre üretilen benzersiz 3B model ve özel kural (*Güçlendirmesiz*, *Sadece 4 Yuva*, *Hızlı Dönüş*) + günlük seri takibi.
 - **Boss Maratonu (Boss Rush):** 4 sektör bossunu tek kronometrede art arda yen.
 - **Sonsuz Yörünge (Endless Orbit):** Katman derinliği ve hızı artan prosedürel 3B modellerle dalga dalga ilerle.
 
@@ -49,7 +49,7 @@ Ana menüdeki **Modes / Modlar** ekranından üç ek moda ulaşabilirsin:
 
 - **Renk Körü Sembolleri:** 16 rengin tamamı için küp yüzeylerine, sıra atıcılarına ve 3B kule başlıklarına yüksek kontrastlı geometrik semboller ekler.
 - **Dil Desteği:** Ayarlardan anında **English / Türkçe** geçişi.
-- **Dinamik WebAudio Müzik:** Sektöre (Solar / Neon / Boss) ve Overdrive durumuna göre katmanlı synth müzik ve özel küp ses efektleri.
+- **Dinamik WebAudio Müzik:** Sektöre (Solar / Neon / Boss) ve Overdrive durumuna göre katmanlı synth müzik ve küp ses efektleri.
 
 ## Geliştirme
 

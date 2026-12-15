@@ -1,12 +1,11 @@
 import {bossFight} from './boss.js'
 import {hangar, LASERS} from './hangar.js'
-import {ICE, ARMOR, BLAST, PORTAL, decorate, loadout, extraTargets} from './anomalies.js'
 import {medals} from './medals.js'
 import {navigation} from './menu.js'
 import {archive} from './archive.js'
 import {createI18n} from './i18n.js'
 import {createAudio} from './audio.js'
-import {dailyConfig, todayKey, yesterdayKey, buildProceduralShape, decorateProcedural, BOSS_RUSH_LEVELS} from './modes.js'
+import {dailyConfig, todayKey, yesterdayKey, buildProceduralShape, BOSS_RUSH_LEVELS} from './modes.js'
 import thumbs from './thumbs.json'
 import {buildShape, batches, missions, lastLevel} from './shapes.js'
 import {createDock} from './dock.js'
@@ -83,15 +82,15 @@ const materials=[...colors,bananaYellow].map(([hi,mid,lo], idx)=>new T.ShaderMat
   uHighlight:{value:0}
  },
  vertexShader:`
- varying vec3 p,n; varying float tag;
+ varying vec3 p,n;
  void main(){
-  tag=instanceColor.r; p=position; n=normalMatrix*normal;
+  p=position; n=normalMatrix*normal;
   gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
  }`,
  fragmentShader:`
  uniform vec3 hi,mid,lo;
  uniform float uColorblind,uColorId,uHighlight;
- varying vec3 p,n; varying float tag;
+ varying vec3 p,n;
  float glyph(vec2 uv, float id){
   float r=length(uv), ax=abs(uv.x), ay=abs(uv.y);
   if(id<.5) return step(r,.20);
@@ -126,25 +125,7 @@ const materials=[...colors,bananaYellow].map(([hi,mid,lo], idx)=>new T.ShaderMat
   c+=.065*glow*l;
   c*=.85+.15*max(0.,N.z);
   vec2 uv=a.x>a.y&&a.x>a.z?p.yz:a.y>a.z?p.xz:p.xy;
-  if(tag>.5){
-   float r=length(uv);
-   if(tag<1.5){
-    float frost=min(abs(uv.x),abs(abs(uv.y)-abs(uv.x)*.58));
-    c=mix(c,vec3(.45,.88,1.),.36);
-    if(frost<.042||edge>.39)c=vec3(.88,1.,1.);
-   }else if(tag<2.5){
-    if(edge>.27)c=mix(vec3(.15,.21,.32),vec3(.91,.96,1.),smoothstep(.29,.41,edge));
-    if(abs(uv.y+.09-abs(uv.x)*.7)<.065&&abs(uv.x)<.23)c=vec3(1.);
-   }else if(tag<3.5){
-    if(r<.34)c=vec3(.62,.11,.035);
-    if(abs(uv.x)+abs(uv.y)<.28)c=vec3(1.,.85,.18);
-    if(r<.105)c=vec3(1.);
-   }else{
-    if(r<.39)c=vec3(.93,.51,1.);
-    if(r<.29)c=vec3(.13,.04,.33);
-    if(r<.13)c=vec3(.45,1.,1.);
-   }
-  }else if(uColorblind>.5){
+  if(uColorblind>.5){
    float g=glyph(uv,uColorId);
    float outl=max(max(glyph(uv+vec2(.045,0.),uColorId),glyph(uv-vec2(.045,0.),uColorId)),max(glyph(uv+vec2(0.,.045),uColorId),glyph(uv-vec2(0.,.045),uColorId)));
    if(outl>.5&&g<.5)c=mix(c,vec3(.04,.07,.14),.82);
@@ -226,18 +207,6 @@ const boss=bossFight(main, audio.tone, i18n, {
   if(rank === 1 || rank === 4){
    spin = -spin
   }
-  if(rank === 2 || rank === 4){
-   // Ammo-neutral cryo flare: frost up to 6/8 exposed plain cubes
-   const exposed = blocks.filter(b => b.faces && !b.kind && !b.busy)
-   const limit = rank === 4 ? 8 : 6
-   for(let i = 0; i < Math.min(limit, exposed.length); i++){
-    const b = exposed[(i * 7 + rank * 3) % exposed.length]
-    if(b.kind) continue
-    b.kind = ICE
-    b.mesh.setColorAt(b.index, new T.Color(ICE, 0, 0))
-    b.mesh.instanceColor.needsUpdate = true
-   }
-  }
   if(rank === 3){
    // EMP Surge: temporarily lock 1 active turret until shield breaks or 2.2s elapses
    const victim = docks.find(p => p && p.n > 0 && !p.emp)
@@ -281,7 +250,6 @@ function exposeNeighbors(b){
   const neighbor=occupied.get(id+offset)
   if(neighbor){
    neighbor.faces|=1<<(i^1)
-   if(neighbor.kind===ICE)strip(neighbor)
   }
  })
 }
@@ -333,7 +301,7 @@ function refreshLocalizedGameplay(){
   $('mission').textContent = missions[level]
  }
  if(!$('hint').hidden && !started){
-  $('hint').textContent = (gameMode.type==='campaign' ? i18n.tip(level) : '') || i18n.t('selectNova')
+  $('hint').textContent = gameMode.type==='daily' ? i18n.t('mod_' + gameMode.config.modifier) : i18n.t('selectNova')
  }
  if(blocks && initialCount) boss.refresh(blocks.length / initialCount)
  nav?.refreshLang()
@@ -386,9 +354,6 @@ function init(modeSpec = null){
   const id=key(b.cell)
   b.faces=offsets.reduce((mask,offset,i)=>occupied.has(id+offset)?mask:mask|(1<<i),0)
  }
- if(isDaily) decorateProcedural(gameMode.config.seed, blocks, gameMode.config.modifier, 2)
- else if(isEndless) decorateProcedural(gameMode.wave * 7919 + 1337, blocks, null, gameMode.wave)
- else decorate(level, blocks)
 
  completed=shuffling=choosingLift=false;autoAt=null
  spaceChecked=false;$('blocked').hidden=true
@@ -412,7 +377,7 @@ function init(modeSpec = null){
  started=false;drag=null;vx=vy=finish=still=0
  $('queue').replaceChildren()
 
- const tipText = isCampaign ? i18n.tip(level) : (isDaily ? i18n.t('mod_' + gameMode.config.modifier) : '')
+ const tipText = isDaily ? i18n.t('mod_' + gameMode.config.modifier) : ''
  $('hint').hidden=(isCampaign && level!==1 && !tipText) || (!isCampaign && !tipText)
  $('hand').toggleAttribute('hidden', !(isCampaign && level===1))
  $('hint').textContent=tipText || i18n.t('selectNova')
@@ -445,7 +410,6 @@ function init(modeSpec = null){
   same.forEach((b,index)=>{
    b.pos=new V(...b.cell.map((v,i)=>v-(shape.min[i]+shape.max[i])/2))
    b.mesh=mesh;b.index=index;b.same=same
-   mesh.setColorAt(index,new T.Color(b.kind||0,0,0))
    mesh.setMatrixAt(index,new T.Matrix4().makeTranslation(b.pos))
   })
   group.add(mesh)
@@ -461,7 +425,7 @@ function init(modeSpec = null){
   shape.hull=Array.from(corners,k=>k.split(',').map(Number))
   fitShape()
  }
- queues=loadout(effectiveLevel,blocks,batches(effectiveLevel,blocks)).map(q=>q.map(args=>makePiece(...args)))
+ queues=batches(effectiveLevel,blocks).map(q=>q.map(args=>makePiece(...args)))
  configureQueues()
 
  uses = !noBoost && boostUnlockLevel >= 6 ? 1 : 0
@@ -484,7 +448,7 @@ function init(modeSpec = null){
  renderer.render(scene,camera)
 }
 
-function makePiece(color,n,mode){
+function makePiece(color,n){
  const el=document.createElement('button')
  el.className='piece'
  el.style.setProperty('--nova',dock.sprite(color))
@@ -492,8 +456,7 @@ function makePiece(color,n,mode){
  el.setAttribute('aria-label',i18n.colorName(color)+' '+n)
  colors[color].forEach((v,i)=>el.style.setProperty(['--hi','--mid','--lo'][i],v))
  $('queue').append(el)
- if(mode)el.dataset.mode=mode
- const p={color,n,el,mode}
+ const p={color,n,el}
  el.onclick=()=>select(p)
  el.onpointerenter=()=>{if(!(p.secret&&p.row>0&&!magnetic))setHoverColor(p.color)}
  el.onpointerleave=()=>{if(hoverColor===p.color)setHoverColor(-1)}
@@ -562,7 +525,7 @@ function layout(){
   const {el}=p
   const hidden=p.secret&&i>0&&!magnetic
   el.classList.toggle('mystery',hidden)
-  el.setAttribute('aria-label',hidden?'Hidden shooter':(p.mode?p.mode+' ':'')+i18n.colorName(p.color)+' '+p.n)
+  el.setAttribute('aria-label',hidden?'Hidden shooter':i18n.colorName(p.color)+' '+p.n)
   el.style.left=(174+(j-(queues.length-1)/2)*64)+'px'
   el.style.top=((choosing?588:624)+i*step)+'px'
   el.style.zIndex=i+1
@@ -1126,20 +1089,7 @@ function target(p){
  return best
 }
 
-function acquire(p,active){
- if(p.mode==='prism'&&p.relay){
-  for(const donor of active){
-   if(!donor?.n||donor.emp||donor.color===p.color||donor.arrive+.21>clock)continue
-   const b=target({color:donor.color,x:p.x})
-   if(b)return {b,source:donor}
-  }
- }
- const b=target(p)
- if(b)return {b,source:p}
- if(p.mode==='prism'&&!p.relay){p.relay=true;return acquire(p,active)}
-}
-
-function launch(p,source,b){
+function launch(p,b){
  p.velocity=Math.min(18,p.velocity+13)
  const s=project(b)
  const raised=p===upper
@@ -1149,46 +1099,23 @@ function launch(p,source,b){
  const overTravel = awards.hyperdrive ? 1.25 : awards.overdrive ? 1.18 : 1
  p.next+=(level===1 && gameMode.type==='campaign' ? .049 : .032)/(pace.rate*overRate)
  const start=clock,duration=Math.hypot(s.x-p.x,s.y-origin+20)/(1030*pace.travel*overTravel)
- const extras=extraTargets(b,p.mode,source.n-1)
- for(const [j,{target:tBlock,from,style}] of extras.entries()){
-  tBlock.busy=true
-  if(style==='arc') audio.arcZap()
-  shots.push({b:tBlock,from,style,start:start+duration+(style==='arc'?j*.075:0),duration:style==='portal'?.16:.09})
- }
  shots.push({
   b,
-  color:colors[source.color][0],
+  color:colors[p.color][0],
   beam:collection.laserStyle,
   x:p.x+Math.sin(p.aim)*40*reach,
   y:origin-28*reach*Math.cos(p.aim),
   start,
   duration
  })
- if(p.mode==='prism')p.relay=source===p
- source.n-=1+extras.length;source.number()
+ p.n--;p.number()
  audio.laser(awards.combo, collection.laserStyle)
- if(!source.n){
+ if(!p.n){
   releaseEmpty();updateBoosts()
  }
 }
 
-function strip(b){
- b.kind=0
- b.mesh.setColorAt(b.index,new T.Color(0,0,0))
- b.mesh.instanceColor.needsUpdate=true
-}
-
 function burst(b,s,silent=false){
- const kind = b.kind || 0
- if(!silent&&kind===ARMOR){
-  strip(b);b.busy=false;still=0
-  audio.armorHit()
-  for(let j=0;j<8;j++){
-   const a=Math.random()*6.28,v=70+Math.random()*160
-   chips.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,r:3+Math.random()*3,c:b.color,life:.26+Math.random()*.18,a,kind:'armor'})
-  }
-  return
- }
  if(!silent)awards.hit(clock)
  spaceChecked=false
  occupied.delete(key(b.cell))
@@ -1197,8 +1124,6 @@ function burst(b,s,silent=false){
  if(last!==b){
   last.index=b.index;b.same[b.index]=last
   b.mesh.setMatrixAt(b.index,new T.Matrix4().makeTranslation(last.pos))
-  b.mesh.setColorAt(b.index,new T.Color(last.kind||0,0,0))
-  b.mesh.instanceColor.needsUpdate=true
   b.mesh.instanceMatrix.needsUpdate=true
  }
  b.mesh.count--
@@ -1234,18 +1159,11 @@ function burst(b,s,silent=false){
   $('hint').hidden=true
  }
  if(silent&&!finish)return
- if(kind===BLAST){
-  addShake(3.2)
-  burstRings.push({x:s.x,y:s.y,r:6,maxR:44,color:'#ff9d3b',life:.28,maxLife:.28})
- } else if(kind===PORTAL){
-  burstRings.push({x:s.x,y:s.y,r:5,maxR:34,color:'#e280ff',life:.26,maxLife:.26})
- }
- const chipKind = kind===ICE?'ice':kind===BLAST?'blast':'normal'
  for(let j=0;j<(finish?54:level===1?12:6);j++){
   const a=Math.random()*6.28,v=40+Math.random()*208
-  chips.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-96,r:(3+Math.random()*7)*Math.sqrt(group.scale.x),c:b.color,life:.35+Math.random()*.33,a,kind:chipKind})
+  chips.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-96,r:(3+Math.random()*7)*Math.sqrt(group.scale.x),c:b.color,life:.35+Math.random()*.33,a})
  }
- audio.fracture(b.color,!!finish,kind,awards.combo)
+ audio.fracture(b.color,!!finish,awards.combo)
  still=0
 }
 
@@ -1376,33 +1294,10 @@ function effects(dt){
   ctx.restore()
   return true
  })
- const thawTime = awards.overdrive ? .29 : .58
  shots=shots.filter(o=>{
   const s=project(o.b),t=(clock-o.start)/o.duration
   if(t<0)return true
-  if(t>=1){
-   if(o.b.kind===ICE&&t<1+thawTime/o.duration){
-    glow(s.x,s.y,12,'#77eeff')
-    return true
-   }
-   burst(o.b,s);return false
-  }
-  if(o.style){
-   const a=project(o.from)
-   ctx.save()
-   ctx.strokeStyle=o.style==='portal'?'#e797ff':o.style==='arc'?'#97fcff':'#ffb046'
-   ctx.lineWidth=2;ctx.globalAlpha=1-.6*t
-   ctx.beginPath()
-   if(o.style==='arc'){
-    ctx.moveTo(a.x,a.y)
-    for(let j=1;j<=6;j++)ctx.lineTo(a.x+(s.x-a.x)*j/6,a.y+(s.y-a.y)*j/6+(j===6?0:j%2?4:-4))
-   }else{
-    ctx.arc(a.x,a.y,5+t*22,0,Math.PI*2)
-    if(o.style==='portal'){ctx.moveTo(s.x+24-t*18,s.y);ctx.arc(s.x,s.y,24-t*18,0,Math.PI*2)}
-   }
-   ctx.stroke();ctx.restore()
-   return true
-  }
+  if(t>=1){burst(o.b,s);return false}
   drawLaserBeam(o, s, t)
   return true
  })
@@ -1423,18 +1318,8 @@ function effects(dt){
   if(r<=0)return false
   trail(c.x,c.y,c.x-c.vx*.09,c.y-c.vy*.09,r*.73,'#fff4')
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a)
-  if(c.kind==='ice'){
-   ctx.fillStyle='#a8f9ff'
-   ctx.beginPath();ctx.moveTo(0,-r*.75);ctx.lineTo(r*.55,0);ctx.lineTo(0,r*.75);ctx.lineTo(-r*.55,0);ctx.closePath();ctx.fill()
-  } else if(c.kind==='armor'){
-   ctx.fillStyle='#e5f4ff';ctx.fillRect(-r*.6,-r*.22,r*1.2,r*.44)
-  } else if(c.kind==='blast'){
-   ctx.fillStyle='#ffb830';ctx.fillRect(-r*.5,-r*.5,r,r)
-   ctx.fillStyle='#fff6b0';ctx.fillRect(-r*.28,-r*.28,r*.56,r*.56)
-  } else {
-   ctx.fillStyle=colors[c.c][2];ctx.fillRect(-r*.5,-r*.5,r,r)
-   ctx.fillStyle=colors[c.c][0];ctx.fillRect(-r*.5,-r*.5,r*.82,r*.78)
-  }
+  ctx.fillStyle=colors[c.c][2];ctx.fillRect(-r*.5,-r*.5,r,r)
+  ctx.fillStyle=colors[c.c][0];ctx.fillRect(-r*.5,-r*.5,r*.82,r*.78)
   ctx.restore()
   return true
  })
@@ -1496,9 +1381,9 @@ function loop(now){
    if(p.emp||shield||clock<p.next)return
    p.next=Math.max(p.next,clock-dt)
    while(p.n&&clock>=p.next){
-    const hit=acquire(p,actives)
+    const hit=target(p)
     if(!hit){p.next=clock+.07;p.aim=0;break}
-    launch(p,hit.source,hit.b)
+    launch(p,hit)
    }
   })
   if(shield)still=0
