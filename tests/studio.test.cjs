@@ -26,6 +26,12 @@ const assert=require('node:assert/strict')
  await p.tap('#wand');await p.tap('#shuffle')
  await p.tap('#vacuum');await p.tap('#stopVacuum')
  await snap('Boost')
+ await jump(38)
+ assert.equal(await p.locator('#slots i').count(),3)
+ await p.tap('#extra')
+ assert.equal(await p.locator('#slots i').count(),4)
+ assert.ok(await p.isDisabled('#extra'))
+ await snap('Hard')
  const icons=await p.evaluate(async()=>{
  let out=[]
  for(let i=1;i<=40;i++){

@@ -1,4 +1,4 @@
-const CACHE = 'cubescifi3d-v5'
+const CACHE = 'cubescifi3d-v6'
 const ASSETS = ['./', './index.html', './manifest.webmanifest']
 
 self.addEventListener('install', e => {

@@ -142,7 +142,7 @@ let clock=0, shake=0, hoverColor=-1, zoomZ=64, targetZoomZ=64
 let level=+read('level',1)
 if(!Number.isInteger(level)||level<1||level>lastLevel)level=1
 let gameMode={type:'campaign'}
-let blocks,queues,docks,shots,chips,burstRings=[],started,drag,vx,vy,finish,finalHit,still
+let maxSlots,faceThreshold,blocks,queues,docks,shots,chips,burstRings=[],started,drag,vx,vy,finish,finalHit,still
 let shape,byColor,occupied,spin,magnetic,uses,wands,shuffling,completed,autoAt,pace
 let suctionFX=[],spaceChecked=false,usedBooster=false
 let liftUses,choosingLift,upper,vacuumUses,sucking
@@ -360,7 +360,11 @@ function init(modeSpec = null){
  if($('victory'))$('victory').hidden=true
  suctionFX=[];burstRings=[];upper=null
  const noBoost = isDaily && gameMode.config.modifier === 'no_boost'
- const baseSlots = isDaily && gameMode.config.modifier === 'four_slots' ? 4 : 5
+ // Fewer slots and narrower viewing angles reward planning and active rotation.
+ const fixedFour = isDaily && gameMode.config.modifier === 'four_slots'
+ const baseSlots = isCampaign ? (level>=31 ? 3 : level>=10 ? 4 : 5) : fixedFour ? 4 : 5
+ maxSlots = fixedFour ? 4 : baseSlots+1
+ faceThreshold = isCampaign ? 8+Math.max(0,level-3)*.26 : 8
  const boostUnlockLevel = isCampaign ? level : 40
  liftUses = !noBoost && boostUnlockLevel >= 12 ? 1 : 0
  $('liftPanel').hidden=true;main.classList.remove('lifting')
@@ -467,14 +471,31 @@ function makePiece(color,n){
 
 function configureQueues(){
  const isCampaign = gameMode.type === 'campaign'
+ // Stagger full rows to avoid long runs of one color in a single column.
+ if(isCampaign && level>=31){
+  for(let i=1;i<Math.min(...queues.map(q=>q.length));i++){
+   const row=queues.map(q=>q[i])
+   queues.forEach((q,j)=>q[i]=row[(i+j)%row.length])
+  }
+ }
  const links={
+  7:[[[0,1],[1,1]]],
+  9:[[[1,0],[2,0]]],
+  12:[[[1,1],[2,1]]],
   13:[[[0,0],[1,0]],[[0,1],[1,1]]],
   14:[[[1,1],[2,1]],[[0,2],[1,2]]],
   16:[[[0,1],[1,2]]],
-  19:[[[0,0],[1,0],[2,0],[3,0]],[[1,1],[2,2],[3,1]]],
+  19:[[[0,0],[1,0]],[[2,0],[3,0]],[[1,1],[2,2]]],
   20:[[[0,0],[1,0],[2,0]]]
  }
- if(isCampaign && level>=24)links[level]=level<32?[[[0,0],[1,0]]]:[[[0,0],[1,0]],[[2,1],[3,1]]]
+ if(isCampaign && level>=21){
+  const pairs=[[[0,0],[1,0]]]
+  if(level>=24)pairs.push([[2,1],[3,1]])
+  if(level>=28)pairs.push([[1,2],[2,2]])
+  if(level>=32)pairs.push([[0,4],[1,4]])
+  if(level>=36)pairs.push([[2,8],[3,8]],[[0,10],[1,10]])
+  links[level]=pairs
+ }
  if(isCampaign){
   for(const coords of links[level]||[]){
    if(coords.every(([j,i])=>queues[j]?.[i])){
@@ -485,7 +506,7 @@ function configureQueues(){
  }
  queues.forEach((q,j)=>q.forEach((p,i)=>{
   if(isCampaign){
-   p.secret=i>0&&((level>20&&i<=1+Math.floor((level-21)/7)&&(i+j)%3!==0)||(level===8&&i<=2)||(level===9&&i===2&&j!==1)||
+   p.secret=i>0&&((level>=21&&(i+j)%3!==0&&(i<=2||i%4<(level>=31?3:2)))||(level>=12&&level<=20&&i%4===1&&(i+j)%2===0)||(level===8&&i<=2)||(level===9&&i===2&&j!==1)||
     (level===10&&i===2&&j===3)||(level===11&&i===1)||
     (level===18&&(i===1||i===2&&(j===0||j===3))))
   } else if(gameMode.type==='endless' && gameMode.wave>=3){
@@ -548,7 +569,6 @@ function updateBoosts(){
   const q=p?.link?.[p.link.indexOf(p)+1]
   if(q&&docks.includes(q))connect(p,q,$('dockLinks'),true)
  }
- const maxSlots = gameMode.type === 'daily' && gameMode.config?.modifier === 'four_slots' ? 4 : 6
  $('vacuum').disabled=!vacuumUses||!!finish
  $('vacuumCount').textContent=vacuumUses
  $('extra').disabled=docks.length>=maxSlots||!!finish
@@ -647,7 +667,7 @@ function liftShooter(i){
  p.oldX=p.base.position.x+196
  p.oldZ=p.base.position.z
  p.oldY=p.base.position.y
- p.x=docks.length===6?46:71;p.next=clock+.34
+ p.x=196-(docks.length-1)*30;p.next=clock+.34
  closeLift();updateBoosts()
  audio.tone(360,1160,.26,.1)
  if($('vibration').checked)navigator.vibrate?.(15)
@@ -732,13 +752,13 @@ function setSuction(on){
  $('suction').hidden=!on
 }
 $('extra').onclick=()=>{
- if(sucking||magnetic||shuffling||choosingLift||finish||docks.length!==5)return
+ if(sucking||magnetic||shuffling||choosingLift||finish||docks.length>=maxSlots)return
  usedBooster=true;levelNoBoost=false
  audio.unlock();audio.tone(410,1080,.3)
  docks.push(null)
  $('slots').append(document.createElement('i'))
  for(const p of docks)if(p)p.x-=30
- if(upper)upper.x=46
+ if(upper)upper.x=196-(docks.length-1)*30
  updateBoosts()
 }
 $('vacuum').onclick=()=>{
@@ -1076,7 +1096,7 @@ function target(p){
   const dir=[eye[0]-b.pos.x,eye[1]-b.pos.y,eye[2]-b.pos.z]
   for(let a=0;a<3;a++){
    const face=2*a+(dir[a]<0?1:0)
-   if(!(b.faces&(1<<face))||Math.abs(dir[a])<8/group.scale.x)continue
+   if(!(b.faces&(1<<face))||Math.abs(dir[a])<faceThreshold/group.scale.x)continue
    const ray=dir.slice(),step=ray.map(Math.sign),cell=b.cell.slice()
    cell[a]+=step[a];ray[a]-=.5*step[a]
    const delta=ray.map(v=>1/Math.abs(v)),t=delta.map((v,i)=>i===a?v:v/2)

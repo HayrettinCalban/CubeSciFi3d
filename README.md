@@ -6,6 +6,12 @@
 
 Depoyu indirip kök dizindeki `index.html` dosyasını WebGL 2 destekleyen bir tarayıcıda aç. Oyun tamamen çevrimdışı çalışır. İlerleme, yıldızlar, en iyi süreler, rozetler ve hangar seçimleri tarayıcıda saklanır; Ayarlar içindeki **Kayıt Aktarımı** ile cihazlar arasında yedeklenip geri yüklenebilir.
 
+### Kampanya zorluğu
+
+1–9. bölümlerde 5, 10–30. bölümlerde 4, 31–40. bölümlerde 3 yuva ile başlarsın. 18. bölümden itibaren Ek Yuva her bölümde bir kez kullanılabilir. Bağlı çiftler 7. bölümde başlar. İki atıcının da ön sıraya gelmesi ve ikisi için de boş yer olması gerekir.
+
+İlerledikçe daha fazla atıcı sırada gizlenir. Modeli çevirip hedef rengi öne getirmek önem kazanır. Boss'lar evre değiştirdikçe daha hızlı döner. Kalkanı erken kaldırmak için modeli sürükle.
+
 ### Kontroller
 - **Döndürme:** 3B modeli sürükle, ok tuşlarını veya `WASD` tuşlarını kullan.
 - **Yakınlaştırma & Sıfırlama:** Fare tekerleği veya iki parmakla kıstırarak yakınlaştır; çift tık veya `R` ile varsayılan açıya dön.

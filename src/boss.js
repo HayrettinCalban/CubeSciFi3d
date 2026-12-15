@@ -29,7 +29,7 @@ export function bossFight(main, tone, i18n, hooks = {}){
    return false
   }
   if(!until&&phase<phases&&health<=1-phase/phases){
-   phase++;turn=0;limit=.55+.28*rank
+   phase++;turn=0;limit=.72+.34*rank
    until=clock+1.4+.55*rank
    tone(780,120,.35,.075)
    main.classList.toggle('eclipse', rank===4)
@@ -49,7 +49,7 @@ export function bossFight(main, tone, i18n, hooks = {}){
   tick,
   refresh:health=>{if(rank)display(health,!!until)},
   drag:(angle,overdrive=false)=>{if(until)turn+=angle*(overdrive?1.35:1)},
-  speed:()=>rank?(.14+.045*rank+.06*(phase-1))*speedMult:drift,
+  speed:()=>rank?(.17+.055*rank+.085*(phase-1))*speedMult:drift,
   tumble:clock=>rank===2&&phase>=2?Math.sin(clock*1.9)*.18:0,
   get rank(){return rank},
   get phase(){return phase},

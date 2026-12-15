@@ -20,6 +20,8 @@ const {chromium}=require('playwright-core')
   for(let i=1;i<=40;i++){
    const result=await page.evaluate(i=>{
     const $=id=>document.getElementById(id)
+    const expectedSlots=i>=31?3:i>=10?4:5
+    if($('slots').children.length!==expectedSlots)throw Error('Wrong slot count for '+i)
     window.t??=performance.now()
     $('sound').checked=$('music').checked=false
     let previous=0,barriers=0,shielded=false
